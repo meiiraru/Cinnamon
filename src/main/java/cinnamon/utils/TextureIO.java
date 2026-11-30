@@ -3,6 +3,7 @@ package cinnamon.utils;
 import cinnamon.render.texture.Texture;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
+import org.lwjgl.stb.STBImageResize;
 import org.lwjgl.stb.STBImageWrite;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -274,6 +275,33 @@ public final class TextureIO {
         //prepare the output buffer for reading
         outBuffer[0].flip();
         return outBuffer[0];
+    }
+
+    /**
+     * Resizes the given {@link ImageData} to the specified width and height using stb
+     * @param imageData The {@link ImageData} to resize
+     * @param newWidth The desired width of the resized image
+     * @param newHeight The desired height of the resized image
+     * @return A new {@link ImageData} object containing the resized image data
+     */
+    public static ImageData resizeImage(ImageData imageData, int newWidth, int newHeight) {
+        imageData.buffer.rewind();
+        ByteBuffer resizedBuffer = MemoryUtil.memAlloc(newWidth * newHeight * 4);
+
+        //if the image is already the desired size, return a copy of the original image data
+        if (imageData.width == newWidth && imageData.height == newHeight) {
+            MemoryUtil.memCopy(imageData.buffer, resizedBuffer);
+            return new ImageData(newWidth, newHeight, resizedBuffer);
+        }
+
+        //resize the image using stb
+        STBImageResize.stbir_resize_uint8_srgb(
+                imageData.buffer, imageData.width, imageData.height, 0,
+                resizedBuffer, newWidth, newHeight, 0,
+                STBImageResize.STBIR_RGBA
+        );
+
+        return new ImageData(newWidth, newHeight, resizedBuffer);
     }
 
     /**
