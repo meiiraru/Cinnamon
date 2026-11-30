@@ -171,6 +171,8 @@
   "gui.image_to_string.size_tooltip": "Image Scale",
   "gui.image_to_string.export": "Copy to clipboard",
   "gui.image_to_string.exported": "Copied to clipboard!",
+  "gui.image_to_string.half_blocks": "Use half blocks",
+  "gui.image_to_string.half_blocks_tooltip": "Composite the image using half blocks (▄ & ▀) in a 1x2 pixel scale instead of double full blocks (██) in a 0.5x1 pixel scale",
   "gui.image_to_string.load_failed": "Failed to load image!",
   "gui.image_to_string.no_image": "No image loaded!",
   "gui.image_to_string.original": "Original %1$sx%2$s",

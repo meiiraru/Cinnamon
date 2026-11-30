@@ -4,7 +4,6 @@ import cinnamon.Client;
 import cinnamon.gui.widgets.AlignedWidget;
 import cinnamon.gui.widgets.GUIListener;
 import cinnamon.gui.widgets.HoverWidget;
-import cinnamon.gui.widgets.PopupWidget;
 import cinnamon.math.MatrixStack;
 import cinnamon.render.batch.VertexConsumer;
 import cinnamon.text.HoverEvent;

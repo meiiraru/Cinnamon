@@ -170,6 +170,8 @@
   "gui.image_to_string.size_tooltip": "Escala da Imagem",
   "gui.image_to_string.export": "Copiar",
   "gui.image_to_string.exported": "Copiado para a área de transferência!",
+  "gui.image_to_string.half_blocks": "Usar blocos de meio tamanho",
+  "gui.image_to_string.half_blocks_tooltip": "Componha a imagem usando blocos de meio tamanho (▄ & ▀) em uma escala de 1x2 pixels em vez de blocos duplos de tamanho completo (██) em uma escala de 0.5x1 pixels",
   "gui.image_to_string.load_failed": "Falha ao carregar a imagem!",
   "gui.image_to_string.no_image": "Nenhuma imagem carregada!",
   "gui.image_to_string.original": "Original %1$sx%2$s",

@@ -172,6 +172,13 @@ public abstract class SelectableWidget extends Widget implements GUIListener {
         int screenW = window.getGUIWidth();
         int screenH = window.getGUIHeight();
 
+        float targetWidth = (screenW - 8) * 0.75f;
+        if (w > targetWidth) {
+            tooltip = TextUtils.join(TextUtils.warpToWidth(tooltip, targetWidth));
+            w = TextUtils.getWidth(tooltip);
+            h = TextUtils.getHeight(tooltip);
+        }
+
         int b = getSkin().getInt("tooltip_border");
         boolean left = false;
 

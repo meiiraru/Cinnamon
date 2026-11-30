@@ -5,6 +5,7 @@ import cinnamon.gui.Screen;
 import cinnamon.gui.Toast;
 import cinnamon.gui.widgets.types.Button;
 import cinnamon.gui.widgets.types.ComboBox;
+import cinnamon.gui.widgets.types.Switch;
 import cinnamon.math.Maths;
 import cinnamon.math.MatrixStack;
 import cinnamon.model.GeometryHelper;
@@ -28,6 +29,7 @@ public class ImageToStringScreen extends ParentedScreen {
     private Resource imagePath;
 
     private int size = 7;
+    private boolean useHalfBlocks = true;
 
     private final ComboBox sizeBox = new ComboBox(0, 0, 0, 0);
     private Button exportButton;
@@ -67,6 +69,13 @@ public class ImageToStringScreen extends ParentedScreen {
         });
         exportButton.setActive(imagePath != null);
         addWidget(exportButton);
+
+        //full blocks / half blocks toggle
+        Switch toggleButton = new Switch(4, 44, Text.translated("gui.image_to_string.half_blocks"));
+        toggleButton.setTooltip(Text.translated("gui.image_to_string.half_blocks_tooltip"));
+        toggleButton.setToggled(useHalfBlocks);
+        toggleButton.setAction(_ -> useHalfBlocks = toggleButton.isToggled());
+        addWidget(toggleButton);
     }
 
     @Override
@@ -160,6 +169,32 @@ public class ImageToStringScreen extends ParentedScreen {
         int height = image.height;
         ByteBuffer buffer = image.buffer;
         StringBuilder sb = new StringBuilder();
+
+        //alt style full blocks: \u2588\u2588
+        if (!useHalfBlocks) {
+            for (int y = 0; y < height; y++) {
+                int lastColor = -1;
+
+                for (int x = 0; x < width; x++) {
+                    //grab the pixel color
+                    int color = getPixelColor(buffer, width, x, y);
+                    if (color != lastColor) {
+                        appendColor(sb, 38, color);
+                        lastColor = color;
+                    }
+
+                    //draw the full block character twice
+                    sb.append("\u2588\u2588");
+                }
+
+                //end of line, reset colors
+                sb.append("\\e[0m\n");
+            }
+
+            //free the image and return
+            image.close();
+            return sb.toString();
+        }
 
         for (int y = 0; y < height; y += 2) {
             int lastTop = -1;
