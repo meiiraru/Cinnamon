@@ -531,7 +531,8 @@ public class DebugScreen {
                 OS &e%s %s %s&r
                 Renderer &e%s&r
                 LWJGL &e%s&r
-                OpenGL &e%s&r""",
+                OpenGL &e%s&r
+                GLFW Platform &e%s&r""",
 
                 SystemMonitor.JAVA_VERSION,
                 SystemMonitor.memUsedPercent, Maths.prettyByteSize(SystemMonitor.memUsed), Maths.prettyByteSize(SystemMonitor.memMax),
@@ -541,7 +542,8 @@ public class DebugScreen {
                 SystemMonitor.OS_NAME, SystemMonitor.OS_VERSION, SystemMonitor.OS_ARCH,
                 Cinnamon.GPU_DETAILS,
                 SystemMonitor.LWJGL_VERSION,
-                Cinnamon.OPENGL_VERSION
+                Cinnamon.OPENGL_VERSION,
+                Cinnamon.GLFW_PLATFORM
         )),
         RENDER(c -> {
             Window w = c.window;

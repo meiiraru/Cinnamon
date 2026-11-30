@@ -88,6 +88,7 @@ public class CrashHandler {
                 writer.println("\tGPU: "    + Cinnamon.GPU_DETAILS);
                 writer.println("\tOpenGL: " + Cinnamon.OPENGL_VERSION);
                 writer.println("\tLWJGL: "  + SystemMonitor.LWJGL_VERSION);
+                writer.println("\tGLFW Platform: " + Cinnamon.GLFW_PLATFORM);
                 writer.println();
 
                 writer.println("-- Cinnamon --");

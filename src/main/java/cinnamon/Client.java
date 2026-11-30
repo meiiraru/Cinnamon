@@ -79,6 +79,7 @@ public class Client {
         LOGGER.info("Renderer: %s", Cinnamon.GPU_DETAILS);
         LOGGER.info("OpenGL Version: %s", Cinnamon.OPENGL_VERSION);
         LOGGER.info("LWJGL Version: %s", SystemMonitor.LWJGL_VERSION);
+        LOGGER.info("GLFW Platform: %s", Cinnamon.GLFW_PLATFORM);
 
         //log supported OpenGL extensions
         LOGGER.debug("Supported OpenGL Extensions:");

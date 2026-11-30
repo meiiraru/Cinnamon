@@ -46,6 +46,7 @@ public class Cinnamon {
     public static final Set<String> OPENGL_EXTENSIONS = new HashSet<>();
     public static String GPU_DETAILS = "";
     public static String OPENGL_VERSION = "";
+    public static String GLFW_PLATFORM = "";
     public static boolean INITIALIZED = false;
 
     public static void main(String... args) {
@@ -91,13 +92,22 @@ public class Cinnamon {
         String glfwPlatform = ArgsOptions.FORCE_GLFW_PLATFORM.get();
         if (!glfwPlatform.isBlank()) {
             try {
-                glfwInitHint(GLFW_PLATFORM, GLFW.class.getField("GLFW_PLATFORM_" + glfwPlatform.toUpperCase()).getInt(null));
+                glfwInitHint(GLFW.GLFW_PLATFORM, GLFW.class.getField("GLFW_PLATFORM_" + glfwPlatform.toUpperCase()).getInt(null));
             } catch (Exception ignored) {}
         }
 
         //init GLFW
         if (!glfwInit())
             throw new IllegalStateException("Unable to initialize GLFW");
+
+        //grab platform
+        switch (glfwGetPlatform()) {
+            case GLFW_PLATFORM_WIN32   -> GLFW_PLATFORM = "Win32";
+            case GLFW_PLATFORM_COCOA   -> GLFW_PLATFORM = "Cocoa";
+            case GLFW_PLATFORM_X11     -> GLFW_PLATFORM = "X11";
+            case GLFW_PLATFORM_WAYLAND -> GLFW_PLATFORM = "Wayland";
+            default -> GLFW_PLATFORM = "Other";
+        }
 
         //create window parameters
         int width = WIDTH;
