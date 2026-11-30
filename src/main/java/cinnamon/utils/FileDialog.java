@@ -234,5 +234,15 @@ public class FileDialog {
             this.description = description;
             this.fileTypes = fileTypes;
         }
+
+        public boolean isValidFile(String filePath) {
+            String lowerCasePath = filePath.toLowerCase();
+            String[] extensions = fileTypes.split(",");
+            for (String ext : extensions) {
+                if (lowerCasePath.endsWith("." + ext))
+                    return true;
+            }
+            return false;
+        }
     }
 }

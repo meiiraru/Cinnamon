@@ -50,17 +50,7 @@ public final class TextureIO {
             glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
 
             //write image to the buffer
-            BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    int i = (x + (height - y - 1) * width) * 4;
-                    int r = buffer.get(i) & 0xFF;
-                    int g = buffer.get(i + 1) & 0xFF;
-                    int b = buffer.get(i + 2) & 0xFF;
-                    int a = buffer.get(i + 3) & 0xFF;
-                    img.setRGB(x, y, (a << 24) | (r << 16) | (g << 8) | b);
-                }
-            }
+            BufferedImage img = copyBufferToImage(buffer, width, height, false, true);
 
             //save as screenshot_yyyy-MM-dd_HH-mm-ss.png
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
@@ -69,10 +59,9 @@ public final class TextureIO {
 
             //write file
             IOUtils.writeImage(path, img);
-
             MemoryUtil.memFree(buffer);
-            LOGGER.info("Saved screenshot as \"%s\"", path.getFileName());
 
+            LOGGER.info("Saved screenshot as \"%s\"", path.getFileName());
             return path;
         } catch (Exception e) {
             LOGGER.error("Failed to save screenshot!", e);
@@ -103,31 +92,9 @@ public final class TextureIO {
      */
     public static boolean saveTexture(int texture, Path outputPath, boolean flipX, boolean flipY) {
         try {
-            //bind texture
-            glBindTexture(GL_TEXTURE_2D, texture);
-
-            //grab width and height
-            int width = glGetTexLevelParameteri(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH);
-            int height = glGetTexLevelParameteri(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT);
-
-            //allocate buffer
-            ByteBuffer buffer = MemoryUtil.memAlloc(width * height * 4);
-
-            //copy texture data
-            glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
-
-            //write image to the buffer
-            BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    int i = (x + y * width) * 4;
-                    int r = buffer.get(i) & 0xFF;
-                    int g = buffer.get(i + 1) & 0xFF;
-                    int b = buffer.get(i + 2) & 0xFF;
-                    int a = buffer.get(i + 3) & 0xFF;
-                    img.setRGB(flipX ? width - x - 1 : x, flipY ? height - y - 1 : y, (a << 24) | (r << 16) | (g << 8) | b);
-                }
-            }
+            //get texture data and write it to a buffer
+            ImageData imageData = getImageData(texture);
+            BufferedImage img = copyBufferToImage(imageData.buffer, imageData.width, imageData.height, flipX, flipY);
 
             //write file
             IOUtils.createOrGetFile(outputPath);
@@ -135,16 +102,72 @@ public final class TextureIO {
 
             //unbind texture
             glBindTexture(GL_TEXTURE_2D, 0);
+            imageData.close();
 
-            MemoryUtil.memFree(buffer);
             LOGGER.info("Exported texture to \"%s\"", outputPath.getFileName());
-
             return true;
         } catch (Exception e) {
             LOGGER.error("Failed to save texture!", e);
         }
 
         return false;
+    }
+
+    /**
+     * Retrieves the image data from the given {@link Texture} and returns it as an {@link ImageData} object
+     * @param texture The {@link Texture} to retrieve the image data from
+     * @return An {@link ImageData} object containing the image data
+     * @see #getImageData(int)
+     */
+    public static ImageData getImageData(Texture texture) {
+        return getImageData(texture.getID());
+    }
+
+    /**
+     * Retrieves the image data from the given OpenGL texture ID and returns it as an {@link ImageData} object
+     * @param texture The OpenGL texture ID to retrieve the image data from
+     * @return An {@link ImageData} object containing the image data
+     * @see #getImageData(Texture)
+     */
+    public static ImageData getImageData(int texture) {
+        //bind texture
+        glBindTexture(GL_TEXTURE_2D, texture);
+
+        //grab width and height
+        int width = glGetTexLevelParameteri(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH);
+        int height = glGetTexLevelParameteri(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT);
+
+        //allocate buffer
+        ByteBuffer buffer = MemoryUtil.memAlloc(width * height * 4);
+
+        //copy texture data
+        glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+
+        return new ImageData(width, height, buffer);
+    }
+
+    /**
+     * Copies the pixel data from the given {@link ByteBuffer} to a new {@link BufferedImage} with the specified width and height
+     * @param buffer The {@link ByteBuffer} containing the pixel data in RGBA format
+     * @param width The width of the resulting image in pixels
+     * @param height The height of the resulting image in pixels
+     * @param flipX Whether to flip the image horizontally
+     * @param flipY Whether to flip the image vertically
+     * @return A new {@link BufferedImage} containing the pixel data from the buffer
+     */
+    public static BufferedImage copyBufferToImage(ByteBuffer buffer, int width, int height, boolean flipX, boolean flipY) {
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int i = (x + y * width) * 4;
+                int r = buffer.get(i) & 0xFF;
+                int g = buffer.get(i + 1) & 0xFF;
+                int b = buffer.get(i + 2) & 0xFF;
+                int a = buffer.get(i + 3) & 0xFF;
+                img.setRGB(flipX ? width - x - 1 : x, flipY ? height - y - 1 : y, (a << 24) | (r << 16) | (g << 8) | b);
+            }
+        }
+        return img;
     }
 
     /**
@@ -286,19 +309,16 @@ public final class TextureIO {
      */
     public static ImageData resizeImage(ImageData imageData, int newWidth, int newHeight) {
         imageData.buffer.rewind();
-        ByteBuffer resizedBuffer = MemoryUtil.memAlloc(newWidth * newHeight * 4);
 
-        //if the image is already the desired size, return a copy of the original image data
-        if (imageData.width == newWidth && imageData.height == newHeight) {
-            MemoryUtil.memCopy(imageData.buffer, resizedBuffer);
-            return new ImageData(newWidth, newHeight, resizedBuffer);
-        }
+        boolean rgba = imageData.buffer.capacity() == imageData.width * imageData.height * 4;
+        ByteBuffer resizedBuffer = MemoryUtil.memAlloc(newWidth * newHeight * (rgba ? 4 : 3));
 
         //resize the image using stb
-        STBImageResize.stbir_resize_uint8_srgb(
+        STBImageResize.stbir_resize(
                 imageData.buffer, imageData.width, imageData.height, 0,
                 resizedBuffer, newWidth, newHeight, 0,
-                STBImageResize.STBIR_RGBA
+                rgba ? STBImageResize.STBIR_RGBA : STBImageResize.STBIR_RGB,
+                STBImageResize.STBIR_TYPE_UINT8, STBImageResize.STBIR_EDGE_CLAMP, STBImageResize.STBIR_FILTER_POINT_SAMPLE
         );
 
         return new ImageData(newWidth, newHeight, resizedBuffer);

@@ -193,7 +193,7 @@ public class DebugScreen {
                                 }
 
                                 if (str != null)
-                                    glfwSetClipboardString(-1, str);
+                                    c.window.copyToClipboard(str);
                             }
                         }
                     }

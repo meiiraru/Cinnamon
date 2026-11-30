@@ -774,11 +774,11 @@ public class TextField extends SelectableWidget implements Tickable {
 
     protected void copy() {
         if (selectedIndex != -1 && !password)
-            glfwSetClipboardString(-1, currText.substring(Math.min(cursor, selectedIndex), Math.max(cursor, selectedIndex)));
+            Client.getInstance().window.copyToClipboard(currText.substring(Math.min(cursor, selectedIndex), Math.max(cursor, selectedIndex)));
     }
 
     protected void paste() {
-        String clipboard = glfwGetClipboardString(-1);
+        String clipboard = Client.getInstance().window.getClipboardString();
         if (clipboard != null) {
             //no new lines allowed
             append(clipboard.replaceAll("(\r\n)|\n", " "), Action.PASTE);
@@ -787,7 +787,7 @@ public class TextField extends SelectableWidget implements Tickable {
 
     protected void cut() {
         if (selectedIndex != -1 && !password) {
-            glfwSetClipboardString(-1, currText.substring(Math.min(cursor, selectedIndex), Math.max(cursor, selectedIndex)));
+            Client.getInstance().window.copyToClipboard(currText.substring(Math.min(cursor, selectedIndex), Math.max(cursor, selectedIndex)));
             setText(removeSelected(Action.CUT));
         }
     }

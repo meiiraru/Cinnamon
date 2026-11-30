@@ -8,7 +8,9 @@ import org.joml.Math;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.glfw.GLFWVidMode;
+import org.lwjgl.system.MemoryUtil;
 
+import java.nio.ByteBuffer;
 import java.util.function.BiConsumer;
 
 import static cinnamon.Client.LOGGER;
@@ -497,6 +499,24 @@ public class Window {
      */
     public void requestAttention() {
         glfwRequestWindowAttention(window);
+    }
+
+    /**
+     * Copies a given string to the system clipboard
+     * @param text The string to copy to the clipboard
+     */
+    public void copyToClipboard(String text) {
+        ByteBuffer buffer = MemoryUtil.memUTF8(text, true);
+        glfwSetClipboardString(window, buffer);
+        MemoryUtil.memFree(buffer);
+    }
+
+    /**
+     * Get the current string from the system clipboard
+     * @return The string currently in the clipboard
+     */
+    public String getClipboardString() {
+        return glfwGetClipboardString(window);
     }
 
     /**

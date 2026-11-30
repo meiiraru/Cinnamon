@@ -91,6 +91,9 @@ public class ExtrasScreen extends ParentedScreen {
         //shadertoy
         list.addWidget(BUTTON_FACTORY.apply("gui.extras_screen.tech_demos.shadertoy", button -> client.setScreen(new ShadertoyScreen(this))));
 
+        //image to string
+        list.addWidget(BUTTON_FACTORY.apply("gui.extras_screen.tech_demos.image_to_string", button -> client.setScreen(new ImageToStringScreen(this))));
+
         //title
         list.addWidget(new Label(0, 0, Text.of("\n").appendTranslated("gui.extras_screen.games").append("\n")));
 
