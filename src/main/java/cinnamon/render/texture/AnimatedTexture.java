@@ -1,6 +1,7 @@
 package cinnamon.render.texture;
 
 import cinnamon.Client;
+import cinnamon.math.Maths;
 import cinnamon.render.WorldRenderer;
 import cinnamon.utils.IOUtils;
 import cinnamon.utils.Pair;
@@ -191,29 +192,37 @@ public class AnimatedTexture extends Texture {
                     }
                 } else {
                     for (JsonElement frame : json.getAsJsonArray("frames")) {
-                        int frameID, time;
-
                         if (frame.isJsonPrimitive()) {
-                            frameID = frame.getAsInt();
-                            time = frameTime;
+                            String range = frame.getAsString();
+                            int[] ids = Maths.parseRange(range);
+
+                            for (int id : ids) {
+                                if (id < 0 || id >= frameCount) {
+                                    LOGGER.debug("Skipping invalid frame ID %d", id);
+                                    continue;
+                                }
+
+                                framesIDTime.add(new Pair<>(id, frameTime));
+                                totalTime += frameTime;
+                            }
                         } else {
                             JsonObject frameObj = frame.getAsJsonObject();
-                            frameID = frameObj.get("frame").getAsInt();
-                            time = frameObj.get("time").getAsInt();
+                            int frameID = frameObj.get("frame").getAsInt();
+                            int time = frameObj.get("time").getAsInt();
 
                             if (time <= 0) {
                                 LOGGER.debug("Skipping invalid frame time (%d) for frame ID %d", time, frameID);
                                 continue;
                             }
-                        }
 
-                        if (frameID < 0 || frameID >= frameCount) {
-                            LOGGER.debug("Skipping invalid frame ID %d", frameID);
-                            continue;
-                        }
+                            if (frameID < 0 || frameID >= frameCount) {
+                                LOGGER.debug("Skipping invalid frame ID %d", frameID);
+                                continue;
+                            }
 
-                        framesIDTime.add(new Pair<>(frameID, time));
-                        totalTime += time;
+                            framesIDTime.add(new Pair<>(frameID, time));
+                            totalTime += time;
+                        }
                     }
                 }
 

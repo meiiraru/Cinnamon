@@ -249,6 +249,33 @@ public final class Maths {
     }
 
     /**
+     * Parses a string containing a range of two numbers separated by two dots {@code ".."} into an array of two integers containing the minimum and maximum values of the range<br>
+     * The input string is expected to be in the format {@code "min..max"}, where {@code min} and {@code max} are integer values<br>
+     * {@code min} and {@code max} are inclusive to the final array, and can also be set backwards for inverted lists<br><br>
+     * Invalid strings returns the array with the first element as the minimum
+     * @param number The string representation of the range
+     * @return An array of two integers containing the minimum and maximum values of the range
+     */
+    public static int[] parseRange(String number) {
+        //split range
+        String[] parts = number.split("\\.\\.");
+        if (parts.length != 2)
+            return new int[] {Integer.parseInt(parts[0])};
+
+        //prepare variables
+        int min = Integer.parseInt(parts[0]);
+        int max = Integer.parseInt(parts[1]);
+        int range = Math.abs(max - min) + 1;
+        int[] arr = new int[range];
+
+        //fill the array with the range of numbers
+        for (int i = 0; i < range; i++)
+            arr[i] = min < max ? min + i : min - i;
+
+        return arr;
+    }
+
+    /**
      * Converts rotation angles {@code (pitch, yaw)} in degrees to a direction vector in 3D space
      * @param pitch The pitch angle in degrees, representing the vertical rotation
      * @param yaw The yaw angle in degrees, representing the horizontal rotation
