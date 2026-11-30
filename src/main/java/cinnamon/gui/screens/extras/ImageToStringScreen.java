@@ -110,16 +110,20 @@ public class ImageToStringScreen extends ParentedScreen {
 
             int w = tex.getWidth();
             int h = tex.getHeight();
-            int max = Math.max(w, h);
-            for (int i = 1; i <= 15 && max > 0 && max < 4096; i++) {
+            for (int i = 1; i <= 15; i++) {
                 float scale = Maths.pow(2f, i - 7f);
                 int scaledW = (int) (w * scale);
                 int scaledH = (int) (h * scale);
-                max = Math.max(scaledW, scaledH);
+
+                int max = Math.max(scaledW, scaledH);
+                if (max <= 0) continue;
+                if (max > 4096) break;
+
                 int finalI = i;
                 sizeBox.addEntry(Text.translated("gui.image_to_string.size", scaledW, scaledH, scale * 100f), null, _ -> updatePreview(finalI));
+                if (scale == 1f)
+                    sizeBox.setSelected(sizeBox.getEntryCount() - 1);
             }
-            sizeBox.setSelected(6);
         } catch (Exception e) {
             Toast.addToast(Text.translated("gui.image_to_string.load_failed")).type(Toast.ToastType.ERROR);
             LOGGER.error("Failed to load image: " + path, e);
@@ -160,8 +164,9 @@ public class ImageToStringScreen extends ParentedScreen {
 
         //read the image data and convert its rgb pixels to a string
 
-        //top pixel (y) -> background: \e[48;2;{r};{g};{b}m
-        //bottom pixel (y+1) -> foreground: \e[38;2;{r};{g};{b}m
+        //escape char: \u001B (ESC - 27)
+        //top pixel (y) -> background: [48;2;{r};{g};{b}m
+        //bottom pixel (y+1) -> foreground: [38;2;{r};{g};{b}m
         //char: \u2584 (or \u2580*)
         //end of line: \e[0m\n
 
@@ -188,7 +193,7 @@ public class ImageToStringScreen extends ParentedScreen {
                 }
 
                 //end of line, reset colors
-                sb.append("\\e[0m\n");
+                sb.append("\u001B[0m\n");
             }
 
             //free the image and return
@@ -233,7 +238,7 @@ public class ImageToStringScreen extends ParentedScreen {
             }
 
             //end of line, reset colors
-            sb.append("\\e[0m\n");
+            sb.append("\u001B[0m\n");
         }
 
         //free the image and return
@@ -257,7 +262,7 @@ public class ImageToStringScreen extends ParentedScreen {
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8) & 0xFF;
         int b = rgb & 0xFF;
-        sb.append("\\e[").append(mode).append(";2;").append(r).append(';').append(g).append(';').append(b).append('m');
+        sb.append("\u001B[").append(mode).append(";2;").append(r).append(';').append(g).append(';').append(b).append('m');
     }
 
     @Override
