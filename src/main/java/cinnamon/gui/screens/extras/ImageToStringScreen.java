@@ -151,7 +151,9 @@ public class ImageToStringScreen extends ParentedScreen {
 
         //read the image data and convert its rgb pixels to a string
 
-        //per pixel: \e[38;2;{r};{g};{b}m{\u2588\u2588}
+        //top pixel (y) -> background: \e[48;2;{r};{g};{b}m
+        //bottom pixel (y+1) -> foreground: \e[38;2;{r};{g};{b}m
+        //char: \u2584 (or \u2580*)
         //end of line: \e[0m\n
 
         int width = image.width;
@@ -159,36 +161,68 @@ public class ImageToStringScreen extends ParentedScreen {
         ByteBuffer buffer = image.buffer;
         StringBuilder sb = new StringBuilder();
 
-        int lastColor = -1;
+        for (int y = 0; y < height; y += 2) {
+            int lastTop = -1;
+            int lastBottom = -1;
+            boolean hasBottomRow = y + 1 < height;
 
-        for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                int i = (x + y * width) * 4;
-                int r = buffer.get(i) & 0xFF;
-                int g = buffer.get(i + 1) & 0xFF;
-                int b = buffer.get(i + 2) & 0xFF;
-                int a = buffer.get(i + 3) & 0xFF;
+                int topColor = getPixelColor(buffer, width, x, y);
 
-                int color = (a << 24) | (r << 16) | (g << 8) | b;
-                if (color == lastColor) {
-                    sb.append("\u2588\u2588");
+                //odd height, draw the final single row using upper half block (\u2580)
+                if (!hasBottomRow) {
+                    if (topColor != lastTop) {
+                        appendColor(sb, 38, topColor);
+                        lastTop = topColor;
+                    }
+
+                    //draw the upper half block character
+                    sb.append('\u2580');
                     continue;
                 }
 
-                lastColor = color;
+                int bottomColor = getPixelColor(buffer, width, x, y + 1);
 
-                if (a < 128) {
-                    sb.append("\\e[38;2;0;0;0m\u2588\u2588");
-                    continue;
+                //append background for top and foreground for bottom
+                if (topColor != lastTop) {
+                    appendColor(sb, 48, topColor);
+                    lastTop = topColor;
+                }
+                if (bottomColor != lastBottom) {
+                    appendColor(sb, 38, bottomColor);
+                    lastBottom = bottomColor;
                 }
 
-                sb.append("\\e[38;2;").append(r).append(";").append(g).append(";").append(b).append("m\u2588\u2588");
+                //draw the lower half block character
+                sb.append('\u2584');
             }
+
+            //end of line, reset colors
             sb.append("\\e[0m\n");
-            lastColor = -1;
         }
 
+        //free the image and return
+        image.close();
         return sb.toString();
+    }
+
+    private int getPixelColor(ByteBuffer buffer, int width, int x, int y) {
+        int i = (x + y * width) * 4;
+        int a = buffer.get(i + 3) & 0xFF;
+        if (a < 128)
+            return 0;
+
+        int r = buffer.get(i) & 0xFF;
+        int g = buffer.get(i + 1) & 0xFF;
+        int b = buffer.get(i + 2) & 0xFF;
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private void appendColor(StringBuilder sb, int mode, int rgb) {
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+        sb.append("\\e[").append(mode).append(";2;").append(r).append(';').append(g).append(';').append(b).append('m');
     }
 
     @Override
