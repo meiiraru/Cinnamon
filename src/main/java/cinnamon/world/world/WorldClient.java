@@ -828,7 +828,7 @@ public class WorldClient extends World {
     public void respawn(boolean init) {
         String playerName = Settings.playerName.get();
         LocalPlayer player = new LocalPlayer(playerName.isBlank() ? "Player" : playerName, LivingModelRegistry.valueOf(Settings.playerModel.get()));
-        player.setPos(0.5f, 0f, 0.5f);
+        player.setPos(0.5f, 1f, 0.5f);
         player.getAbilities()
                 .set(Abilities.Ability.CAN_FLY, true)
                 .set(Abilities.Ability.ADMIN, true);
