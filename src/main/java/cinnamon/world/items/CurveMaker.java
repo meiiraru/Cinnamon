@@ -69,9 +69,9 @@ public class CurveMaker extends Item {
         renderCurve(matrices, curve.getCurve(), 0xFFFFFF);
     }
 
-    private static Vector3f getPos(LivingEntity source) {
+    private Vector3f getPos(LivingEntity source) {
         if (source instanceof LocalPlayer && XrManager.isInXR())
-            return source.getHandDir().mul(0.5f).add(source.getHandPos());
+            return source.getHandDir(this).mul(0.5f).add(source.getHandPos(this));
 
         Pair<Hit, Terrain> terrain = source.getLookingTerrain(source.getPickRange());
         if (terrain != null)

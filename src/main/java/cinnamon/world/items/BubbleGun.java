@@ -44,7 +44,7 @@ public class BubbleGun extends Item {
         return true;
     }
 
-    private static void shoot(LivingEntity source) {
+    private void shoot(LivingEntity source) {
         if (source.getWorld() == null || !source.getWorld().isClientside())
             return;
 
@@ -53,7 +53,7 @@ public class BubbleGun extends Item {
         particle.setPos(spawnPos(source));
 
         //motion
-        Vector3f motion = source.getHandDir();
+        Vector3f motion = source.getHandDir(this);
         motion = Maths.spread(motion, 45f, 45f).mul(0.1f);
         motion.y = (float) (Math.random() * 0.05f) + 0.001f;
 
@@ -65,12 +65,12 @@ public class BubbleGun extends Item {
         ((WorldClient) source.getWorld()).addParticle(particle);
     }
 
-    private static Vector3f spawnPos(LivingEntity source) {
-        Pair<Hit, Terrain> terrain = source.raycastHandTerrain(DISTANCE);
+    private Vector3f spawnPos(LivingEntity source) {
+        Pair<Hit, Terrain> terrain = source.raycastHandTerrain(this, DISTANCE);
         if (terrain != null)
             return terrain.first().position();
 
-        return source.getHandDir().mul(DISTANCE).add(source.getHandPos());
+        return source.getHandDir(this).mul(DISTANCE).add(source.getHandPos(this));
     }
 
     public Object getCountText() {

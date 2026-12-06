@@ -30,8 +30,8 @@ public class PotatoItem extends Item {
         setCount(getCount() - 1);
         LivingEntity src = getSource();
         Potato potato = new Potato(UUID.randomUUID(), src.getUUID());
-        potato.setPos(src.getHandPos());
-        potato.setMotion(src.getAimDir(20f));
+        potato.setPos(src.getHandPos(this));
+        potato.setMotion(src.getAimDir(this, 20f));
         src.getWorld().addEntity(potato);
         return true;
     }

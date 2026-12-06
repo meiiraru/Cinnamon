@@ -13,6 +13,7 @@ public class Inventory {
     private int hotbarSize;
     private Item[] items;
     private int selected;
+    private Item offhand;
 
     /**
      * Creates an inventory containing only a hotbar
@@ -46,6 +47,14 @@ public class Inventory {
             if (item.getCount() <= 0) {
                 item.unselect();
                 items[i] = null;
+            }
+        }
+
+        if (offhand != null) {
+            offhand.tick();
+            if (offhand.getCount() <= 0) {
+                offhand.unselect();
+                offhand = null;
             }
         }
     }
@@ -90,10 +99,20 @@ public class Inventory {
             return 0;
 
         //try to merge with selected item first
-        if (prioritizeSelected && selected >= minIndex && selected < maxIndex) {
-            Item selectedItem = getSelectedItem();
-            if (selectedItem != null) {
-                selectedItem.mergeItem(item);
+        if (prioritizeSelected) {
+            //selected slot
+            if (selected >= minIndex && selected < maxIndex) {
+                Item selectedItem = getSelectedItem();
+                if (selectedItem != null) {
+                    selectedItem.mergeItem(item);
+                    if (item.getCount() == 0)
+                        return 2;
+                }
+            }
+
+            //offhand
+            if (offhand != null) {
+                offhand.mergeItem(item);
                 if (item.getCount() == 0)
                     return 2;
             }
@@ -150,6 +169,37 @@ public class Inventory {
      */
     public Item getItem(int slot) {
         return slot >= 0 && slot < size ? items[slot] : null;
+    }
+
+    /**
+     * Sets the offhand {@link Item} in the inventory
+     * @param item the item to set in the offhand
+     * @return the item that was previously in the offhand, or null if there was no item
+     */
+    public Item setOffhand(Item item) {
+        Item previous = offhand;
+        this.offhand = item;
+        return previous;
+    }
+
+    /**
+     * Gets the offhand {@link Item} in the inventory
+     * @return the item in the offhand, or {@code null} if there is no item
+     */
+    public Item getOffhand() {
+        return offhand;
+    }
+
+    /**
+     * Swaps the selected hotbar {@link Item} with the offhand {@link Item}
+     */
+    public void swapSelectedOffHand() {
+        if (selected < 0 || selected >= size)
+            return;
+
+        Item temp = getSelectedItem();
+        setItem(selected, offhand);
+        setOffhand(temp);
     }
 
     /**

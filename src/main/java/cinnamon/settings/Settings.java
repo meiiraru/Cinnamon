@@ -173,6 +173,7 @@ public class Settings {
             inv7 = new Setting.Keybind("controls.keybind.inv.inv7", GLFW_KEY_7, KEY),
             inv8 = new Setting.Keybind("controls.keybind.inv.inv8", GLFW_KEY_8, KEY),
             inv9 = new Setting.Keybind("controls.keybind.inv.inv9", GLFW_KEY_9, KEY),
+            invOffhand = new Setting.Keybind("controls.keybind.inv.off_hand", GLFW_KEY_F, KEY),
             openInv = new Setting.Keybind("controls.keybind.inv.open_inv", GLFW_KEY_TAB, KEY),
 
             //vehicle

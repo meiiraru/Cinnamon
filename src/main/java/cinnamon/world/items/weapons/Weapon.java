@@ -69,8 +69,8 @@ public abstract class Weapon extends CooldownItem {
         World world = source.getWorld();
         Projectile projectile = newProjectile(source.getUUID());
 
-        projectile.setPos(source.getHandPos());
-        projectile.setRot(Maths.dirToQuat(source.getAimDir(20f)).rotateY(Math.PI_f));
+        projectile.setPos(source.getHandPos(this));
+        projectile.setRot(Maths.dirToQuat(source.getAimDir(this, 20f)).rotateY(Math.PI_f));
         projectile.impulse(0, 0, 1);
 
         world.addEntity(projectile);

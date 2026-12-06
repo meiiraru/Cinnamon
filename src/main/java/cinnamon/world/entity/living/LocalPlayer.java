@@ -94,18 +94,15 @@ public class LocalPlayer extends Player {
 
     @Override
     public boolean attackAction() {
-        if (lastMouseTime > 0)
-            return false;
-
         if (super.attackAction()) {
             lastMouseTime = getInteractionDelay();
             return true;
         }
 
-        if (!getAbilities().get(Abilities.Ability.CAN_BUILD))
+        if (!getAbilities().get(Abilities.Ability.CAN_BUILD) || lastMouseTime > 0)
             return false;
 
-        Pair<Hit, ? extends WorldObject> hit = XrManager.isInXR() ? raycastHand(getPickRange()) : getLookingObject(getPickRange());
+        Pair<Hit, ? extends WorldObject> hit = XrManager.isInXR() ? raycastHand(null, getPickRange()) : getLookingObject(getPickRange());
         if (hit != null && hit.second() instanceof Terrain t && t.canBreak(this)) {
             getWorld().removeTerrain(t);
             lastMouseTime = getInteractionDelay();
@@ -123,18 +120,17 @@ public class LocalPlayer extends Player {
 
     @Override
     public boolean useAction() {
-        if (lastMouseTime > 0)
-            return false;
+        boolean canBuild = getAbilities().get(Abilities.Ability.CAN_BUILD);
 
-        if (!pressingSneak && super.useAction()) {
+        if ((!pressingSneak || !canBuild) && super.useAction()) {
             lastMouseTime = getInteractionDelay();
             return true;
         }
 
-        if (!getAbilities().get(Abilities.Ability.CAN_BUILD))
+        if (!canBuild || lastMouseTime > 0)
             return false;
 
-        Pair<Hit, ? extends WorldObject> hit = XrManager.isInXR() ? raycastHand(getPickRange()) : getLookingObject(getPickRange());
+        Pair<Hit, ? extends WorldObject> hit = XrManager.isInXR() ? raycastHand(null, getPickRange()) : getLookingObject(getPickRange());
         if (hit != null && hit.second() instanceof Terrain t) {
             Vector3f tpos = new Vector3f(hit.first().position()).floor();
             if (tpos.equals(t.getTransform().getPos()))

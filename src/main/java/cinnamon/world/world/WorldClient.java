@@ -198,10 +198,10 @@ public class WorldClient extends World {
                     d.tick();
                 }
             }
-        }
 
         //process input
         tickInput();
+    }
 
         //hud
         this.hud.tick();
@@ -515,8 +515,8 @@ public class WorldClient extends World {
         float range = player.getPickRange();
         Pair<Hit, Entity> entity; Pair<Hit, Terrain> terrain;
         if (XrManager.isInXR()) {
-            entity = player.raycastHandEntity(range);
-            terrain = player.raycastHandTerrain(range);
+            entity = player.raycastHandEntity(null, range);
+            terrain = player.raycastHandTerrain(null, range);
         } else {
             entity = player.getLookingEntity(range);
             terrain = player.getLookingTerrain(range);

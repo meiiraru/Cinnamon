@@ -54,7 +54,7 @@ public abstract class LivingEntity extends PhysEntity {
         this.health = this.maxHealth = maxHealth;
         this.eyeHeight = eyeHeight;
         this.inventory = new Inventory(inventorySize);
-        this.addRenderFeature((source, camera, matrices, delta) -> renderHandItem(ItemRenderContext.THIRD_PERSON, matrices, delta));
+        this.addRenderFeature((source, camera, matrices, delta) -> renderHandItems(ItemRenderContext.THIRD_PERSON, matrices, delta));
         this.getController().bindVector3D(
                 "movement",
                 Settings.left.get(), Settings.right.get(),
@@ -71,6 +71,8 @@ public abstract class LivingEntity extends PhysEntity {
                 "prev_item_slot", Settings.prevSlot.get(), i -> this.setSelectedItem(this.getInventory().getSelectedIndex() - Math.signum(i))
         ).bindClick(
                 "next_item_slot", Settings.nextSlot.get(), i -> this.setSelectedItem(this.getInventory().getSelectedIndex() + Math.signum(i))
+        ).bindClick(
+                "inv_offhand_swap", Settings.invOffhand.get(), i -> this.getInventory().swapSelectedOffHand()
         ).bindState(
                 "attack", Settings.attack.get(),
                 attacking -> {
@@ -143,9 +145,6 @@ public abstract class LivingEntity extends PhysEntity {
             effect.tick();
         activeEffects.entrySet().removeIf(entry -> entry.getValue().isDone());
 
-        if (getHoldingItem() != null)
-            getHoldingItem().tick();
-
         Effect heal = getEffect(Effect.Type.HEAL);
         if (heal != null && (int) (Client.getInstance().ticks % (20f / heal.getAmplitude())) == 0)
             heal(1);
@@ -171,12 +170,16 @@ public abstract class LivingEntity extends PhysEntity {
         matrices.scale(getScale(delta));
     }
 
-    public void renderHandItem(ItemRenderContext context, MatrixStack matrices, float delta) {
-        Item item = getHoldingItem();
+    public void renderHandItems(ItemRenderContext context, MatrixStack matrices, float delta) {
+        boolean lefty = isLeftHanded();
+        renderHandItem(context, matrices, delta, getHoldingItem(), lefty);
+        renderHandItem(context, matrices, delta, getInventory().getOffhand(), !lefty);
+    }
+
+    public void renderHandItem(ItemRenderContext context, MatrixStack matrices, float delta, Item item, boolean lefty) {
         if (item == null)
             return;
 
-        boolean lefty = isLeftHanded();
         matrices.pushMatrix();
         matrices.translate(getHandPos(lefty, delta));
         matrices.rotate(getHandRot(lefty, delta));
@@ -410,8 +413,13 @@ public abstract class LivingEntity extends PhysEntity {
 
     @Override
     public boolean useAction() {
-        //use holding item
-        Item i = getHoldingItem();
+        //try firing the offhand item first
+        Item i = getOffhandItem();
+        if (i != null && i.fire())
+            return true;
+
+        //then use holding item
+        i = getHoldingItem();
         if (i != null && i.use())
             return true;
 
@@ -420,8 +428,12 @@ public abstract class LivingEntity extends PhysEntity {
 
     @Override
     public void stopUsing() {
-        Item i = getHoldingItem();
+        Item i = getOffhandItem();
+        //stop firing the offhand item first
         if (i != null)
+            i.stopFiring();
+        //then stop using the holding item
+        else if ((i = getHoldingItem()) != null)
             i.stopUsing();
 
         super.stopUsing();
@@ -516,6 +528,10 @@ public abstract class LivingEntity extends PhysEntity {
 
     public Item getHoldingItem() {
         return inventory.getSelectedItem();
+    }
+
+    public Item getOffhandItem() {
+        return inventory.getOffhand();
     }
 
     public void setMaxHealth(int maxHealth) {
@@ -625,8 +641,15 @@ public abstract class LivingEntity extends PhysEntity {
         this.leftHanded = leftHanded;
     }
 
-    public Vector3f getHandPos() {
-        return getHandPos(isLeftHanded(), 1f);
+    protected boolean getItemHand(Item item) {
+        boolean lefty = isLeftHanded();
+        if (item == getOffhandItem())
+            lefty = !lefty;
+        return lefty;
+    }
+
+    public Vector3f getHandPos(Item item) {
+        return getHandPos(getItemHand(item), 1f);
     }
 
     public Vector3f getHandPos(boolean lefty, float delta) {
@@ -643,24 +666,24 @@ public abstract class LivingEntity extends PhysEntity {
         return pos;
     }
 
-    public Quaternionf getHandRot() {
-        return getHandRot(isLeftHanded(), 1f);
+    public Quaternionf getHandRot(Item item) {
+        return getHandRot(getItemHand(item), 1f);
     }
 
     public Quaternionf getHandRot(boolean lefty, float delta) {
         return new Quaternionf(getRot(delta));
     }
 
-    public Vector3f getHandDir() {
-        return getHandDir(isLeftHanded(), 1f);
+    public Vector3f getHandDir(Item item) {
+        return getHandDir(getItemHand(item), 1f);
     }
 
     public Vector3f getHandDir(boolean lefty, float delta) {
         return Maths.quatToDir(getHandRot(lefty, delta));
     }
 
-    public Vector3f getAimDir(float distance) {
-        return getAimDir(isLeftHanded(), 1f, distance);
+    public Vector3f getAimDir(Item item, float distance) {
+        return getAimDir(getItemHand(item), 1f, distance);
     }
 
     public Vector3f getAimDir(boolean lefty, float delta, float range) {
@@ -683,8 +706,8 @@ public abstract class LivingEntity extends PhysEntity {
         return aimDir.normalize();
     }
 
-    public Pair<Hit, Terrain> raycastHandTerrain(float distance) {
-        return raycastHandTerrain(isLeftHanded(), 1f, distance);
+    public Pair<Hit, Terrain> raycastHandTerrain(Item item, float distance) {
+        return raycastHandTerrain(getItemHand(item), 1f, distance);
     }
 
     public Pair<Hit, Terrain> raycastHandTerrain(boolean lefty, float delta, float distance) {
@@ -697,8 +720,8 @@ public abstract class LivingEntity extends PhysEntity {
         return world.raycastTerrain(area, pos, range, t -> t.isSelectable(this));
     }
 
-    public Pair<Hit, Entity> raycastHandEntity(float distance) {
-        return raycastHandEntity(isLeftHanded(), 1f, distance);
+    public Pair<Hit, Entity> raycastHandEntity(Item item, float distance) {
+        return raycastHandEntity(getItemHand(item), 1f, distance);
     }
 
     public Pair<Hit, Entity> raycastHandEntity(boolean lefty, float delta, float distance) {
@@ -711,8 +734,8 @@ public abstract class LivingEntity extends PhysEntity {
         return world.raycastEntity(area, pos, range, e -> e != this && e != this.riding && e.isTargetable());
     }
 
-    public Pair<Hit, ? extends WorldObject> raycastHand(float distance) {
-        return raycastHand(isLeftHanded(), 1f, distance);
+    public Pair<Hit, ? extends WorldObject> raycastHand(Item item, float distance) {
+        return raycastHand(getItemHand(item), 1f, distance);
     }
 
     public Pair<Hit, ? extends WorldObject> raycastHand(boolean lefty, float delta, float distance) {

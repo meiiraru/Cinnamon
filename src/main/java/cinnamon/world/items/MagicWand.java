@@ -122,9 +122,9 @@ public class MagicWand extends Item {
         return 1f;
     }
 
-    private static Vector3f spawnPos(LivingEntity source) {
+    private Vector3f spawnPos(LivingEntity source) {
         if (source instanceof LocalPlayer && XrManager.isInXR())
-            return source.getHandDir().mul(0.25f).add(source.getHandPos());
+            return source.getHandDir(this).mul(0.25f).add(source.getHandPos(this));
 
         Pair<Hit, Terrain> terrain = source.getLookingTerrain(DISTANCE);
         if (terrain != null)

@@ -449,14 +449,14 @@ public class PlaygroundWorld extends WorldClient {
 
     public static void spawnDebugWeapons(World world) {
         Item[] items = {
-                new CoilGun(30, 3, 100),
-                new PotatoCannon(3, 60, 200),
-                new RiceGun(8, 40, 150),
+                new CoilGun(30, 2, 50),
+                new PotatoCannon(3, 30, 100),
+                new RiceGun(8, 20, 75),
                 new PaintGun(),
                 new BubbleGun(),
                 new Flashlight(0xFFFFCC),
                 new MagicWand(),
-                new NailGun(50, 3, 60),
+                new NailGun(50, 1, 30),
                 new Hammer(),
         };
 

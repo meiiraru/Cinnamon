@@ -490,7 +490,7 @@ public class WorldRenderer {
     }
 
     public static void renderHoldingItems(Camera camera, MatrixStack matrices, float delta) {
-        if (!(camera.getEntity() instanceof LivingEntity le) || le.getHoldingItem() == null)
+        if (!(camera.getEntity() instanceof LivingEntity le) || (le.getHoldingItem() == null && le.getOffhandItem() == null))
             return;
 
         //set rendering flag
@@ -498,7 +498,7 @@ public class WorldRenderer {
         renderSSR = false;
 
         WorldClient world = (WorldClient) le.getWorld();
-        Runnable renderFunc = () -> le.renderHandItem(XrManager.isInXR() ? ItemRenderContext.XR : ItemRenderContext.FIRST_PERSON, matrices, delta);
+        Runnable renderFunc = () -> le.renderHandItems(XrManager.isInXR() ? ItemRenderContext.XR : ItemRenderContext.FIRST_PERSON, matrices, delta);
 
         //setup gbuffer
         setupFramebuffer();

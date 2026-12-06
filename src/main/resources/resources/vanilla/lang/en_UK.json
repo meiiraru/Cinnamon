@@ -665,6 +665,7 @@
   "setting.controls.keybind.inv.inv7": "Inventory 7",
   "setting.controls.keybind.inv.inv8": "Inventory 8",
   "setting.controls.keybind.inv.inv9": "Inventory 9",
+  "setting.controls.keybind.inv.off_hand": "Swap Item With Off-Hand",
 
   "setting.controls.keybind.car": "Car",
   "setting.controls.keybind.car.honk": "Honk",
