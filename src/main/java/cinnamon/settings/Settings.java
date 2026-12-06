@@ -200,8 +200,13 @@ public class Settings {
     // -- misc -- //
 
     //player
-    public static final Setting.Enums playerModel = new Setting.Enums("misc.player.player_model", LivingModelRegistry.STRAWBERRY.name(), LivingModelRegistry.class);
-    public static final Setting.Strings playerName = new Setting.Strings("misc.player.player_name", "");
+    public static final Setting.Enums
+            playerModel = new Setting.Enums("misc.player.player_model", LivingModelRegistry.STRAWBERRY.name(), LivingModelRegistry.class);
+    public static final Setting.Strings
+            playerName = new Setting.Strings("misc.player.player_name", "");
+    public static final Setting.Bools
+            leftyHanded = new Setting.Bools("misc.player.lefty_handed", false),
+            showOwnName = new Setting.Bools("misc.player.show_self_player_name", false);
 
     static {
         //display

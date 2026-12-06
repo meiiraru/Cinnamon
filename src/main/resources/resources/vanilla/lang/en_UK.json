@@ -691,6 +691,8 @@
   "setting.misc.player": "Player",
   "setting.misc.player.player_model": "Preferred Player Model",
   "setting.misc.player.player_name": "Player Name",
+  "setting.misc.player.lefty_handed": "Left-Handed",
+  "setting.misc.player.show_self_player_name": "Show Own Player Name",
 
   "key.none": "None",
   "key.keyboard": "Key %s",

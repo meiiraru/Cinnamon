@@ -18,6 +18,7 @@ import cinnamon.render.WorldRenderer;
 import cinnamon.render.batch.VertexConsumer;
 import cinnamon.render.model.AnimatedMeshRenderer;
 import cinnamon.render.model.ModelRenderer;
+import cinnamon.settings.Settings;
 import cinnamon.text.Style;
 import cinnamon.text.Text;
 import cinnamon.utils.Alignment;
@@ -143,7 +144,7 @@ public abstract class Entity extends WorldObject {
     public boolean shouldRenderText(Camera camera) {
         return
                 !Client.getInstance().hideHUD &&
-                (camera.getEntity() != this || DebugScreen.isTabOpen(DebugScreen.Tab.ENTITIES)) &&
+                (camera.getEntity() != this || DebugScreen.isTabOpen(DebugScreen.Tab.ENTITIES) || Settings.showOwnName.get()) &&
                 !WorldRenderer.isOutlineRendering() &&
                 camera.getPos().distanceSquared(transform.getPos()) <= 1024;
     }

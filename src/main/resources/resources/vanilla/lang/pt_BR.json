@@ -674,5 +674,7 @@
 
   "setting.misc.player": "Jogador",
   "setting.misc.player.player_model": "Modelo do Jogador",
-  "setting.misc.player.player_name": "Nome do Jogador"
+  "setting.misc.player.player_name": "Nome do Jogador",
+  "setting.misc.player.lefty_handed": "Mão Esquerda como Principal",
+  "setting.misc.player.show_self_player_name": "Mostrar Próprio Nome do Jogador"
 }
