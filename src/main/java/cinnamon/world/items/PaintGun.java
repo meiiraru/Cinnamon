@@ -40,9 +40,7 @@ public class PaintGun extends CooldownItem {
 
     @Override
     public boolean fire() {
-        if (!super.fire())
-            return false;
-        shoot();
+        super.fire();
         return true;
     }
 

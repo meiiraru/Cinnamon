@@ -38,9 +38,7 @@ public class BubbleGun extends Item {
 
     @Override
     public boolean fire() {
-        if (!super.fire())
-            return false;
-        shoot(getSource());
+        super.fire();
         return true;
     }
 

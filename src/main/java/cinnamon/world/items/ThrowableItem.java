@@ -34,10 +34,19 @@ public abstract class ThrowableItem extends Item {
 
     @Override
     public boolean fire() {
-        if (!super.fire())
-            return false;
+        boolean wasFiring = isFiring();
+        super.fire();
+
+        if (wasFiring || !isFiring())
+            return true;
 
         shoot(minForce);
+        return true;
+    }
+
+    @Override
+    public boolean use() {
+        super.use();
         return true;
     }
 

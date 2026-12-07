@@ -10,7 +10,7 @@ public class BrickItem extends ThrowableItem {
 
     public static final float MIN_FORCE = 0.6f;
     public static final float MAX_FORCE = 1.5f;
-    public static final int MAX_HELD_TICKS = 100;
+    public static final int MAX_HELD_TICKS = 50;
 
     public BrickItem(int count) {
         super(ItemModelRegistry.BRICK.id, count, 3, ItemModelRegistry.BRICK.resource, MIN_FORCE, MAX_FORCE, MAX_HELD_TICKS);

@@ -24,8 +24,11 @@ public class PotatoItem extends Item {
 
     @Override
     public boolean fire() {
-        if (!super.fire() || getCount() <= 0)
-            return false;
+        boolean wasFiring = isFiring();
+        super.fire();
+
+        if (wasFiring || !isFiring())
+            return true;
 
         setCount(getCount() - 1);
         LivingEntity src = getSource();

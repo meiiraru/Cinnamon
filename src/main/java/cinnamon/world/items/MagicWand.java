@@ -4,7 +4,9 @@ import cinnamon.math.Maths;
 import cinnamon.math.MatrixStack;
 import cinnamon.math.collision.Hit;
 import cinnamon.math.collision.shape.AABB;
+import cinnamon.model.GeometryHelper;
 import cinnamon.registry.ItemModelRegistry;
+import cinnamon.render.batch.VertexConsumer;
 import cinnamon.utils.ColorUtils;
 import cinnamon.utils.Pair;
 import cinnamon.vr.XrManager;
@@ -63,7 +65,7 @@ public class MagicWand extends Item {
 
         if (isUsing()) {
             //get area
-            AABB aabb = new AABB().inflate(ERASER_RANGE * getScale(getSource())).translate(spawnPos(getSource()));
+            AABB aabb = getEraserBounds();
 
             //remove particles in range
             for (Particle particle : ((WorldClient) sourceWorld).getParticles(aabb)) {
@@ -89,12 +91,25 @@ public class MagicWand extends Item {
     }
 
     @Override
+    public void worldRender(MatrixStack matrices, float delta) {
+        super.worldRender(matrices, delta);
+
+        //render a box if using
+        if (isUsing() && getSource() != null) {
+            AABB aabb = getEraserBounds();
+            VertexConsumer.LINES.consume(GeometryHelper.box(matrices, aabb.minX(), aabb.minY(), aabb.minZ(), aabb.maxX(), aabb.maxY(), aabb.maxZ(), 0xFFFFFFFF));
+        }
+    }
+
+    @Override
     public boolean fire() {
-        if (!super.fire())
-            return false;
-        //calculate new pos
-        if (getSource().getWorld().isClientside() && (!drawing || lastPos == null))
-            lastPos = spawnPos(getSource());
+        boolean wasFiring = isFiring();
+        super.fire();
+        if (!wasFiring && isFiring()) {
+            //calculate new pos
+            if (getSource().getWorld().isClientside() && (!drawing || lastPos == null))
+                lastPos = spawnPos(getSource());
+        }
         return true;
     }
 
@@ -114,6 +129,12 @@ public class MagicWand extends Item {
             drawParticle(lastPos, getColor(getSource().getWorld().getTime()), (WorldClient) sourceWorld, getScale(getSource()));
         drawing = false;
         lastPos = null;
+    }
+
+    @Override
+    public boolean use() {
+        super.use();
+        return true;
     }
 
     private static float getScale(LivingEntity source) {
@@ -161,6 +182,10 @@ public class MagicWand extends Item {
         particle.setEmissive(true);
         particle.setScale(scale);
         world.addParticle(particle);
+    }
+
+    private AABB getEraserBounds() {
+        return new AABB().inflate(ERASER_RANGE * getScale(getSource())).translate(spawnPos(getSource()));
     }
 
     public Object getCountText() {

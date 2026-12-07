@@ -48,7 +48,7 @@ public abstract class Item {
         if (count <= 0)
             return false;
         this.isFiring = true;
-        return true;
+        return false;
     }
 
     public void stopFiring() {
@@ -59,7 +59,7 @@ public abstract class Item {
         if (count <= 0)
             return false;
         this.isUsing = true;
-        return true;
+        return false;
     }
 
     public void stopUsing() {

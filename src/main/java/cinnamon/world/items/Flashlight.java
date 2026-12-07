@@ -56,9 +56,10 @@ public class Flashlight extends Item {
 
     @Override
     public boolean use() {
-        if (!super.use())
-            return false;
-        setActive(!active);
+        boolean wasUsing = isUsing();
+        super.use();
+        if (!wasUsing && isUsing())
+            setActive(!active);
         return true;
     }
 

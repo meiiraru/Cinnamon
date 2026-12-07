@@ -64,9 +64,9 @@ public class CurveMaker extends Item {
             VertexConsumer.WORLD_MAIN_EMISSIVE.consume(GeometryHelper.box(matrices, vec.x - s, vec.y - s, vec.z - s, vec.x + s, vec.y + s, vec.z + s, 0xFFFFFFFF));
 
         //curves
-        renderCurve(matrices, curve.getInternalCurve(), 0x8888FF);
-        renderCurve(matrices, curve.getExternalCurve(), 0x8888FF);
-        renderCurve(matrices, curve.getCurve(), 0xFFFFFF);
+        renderCurve(matrices, curve.getInternalCurve(), 0xFF8888FF);
+        renderCurve(matrices, curve.getExternalCurve(), 0xFF8888FF);
+        renderCurve(matrices, curve.getCurve(), 0xFFFFFFFF);
     }
 
     private Vector3f getPos(LivingEntity source) {
@@ -85,23 +85,31 @@ public class CurveMaker extends Item {
         for (int i = 0; i < size - 1; i++) {
             Vector3f a = curve.get(i);
             Vector3f b = curve.get(i + 1);
-            VertexConsumer.WORLD_MAIN_EMISSIVE.consume(GeometryHelper.line(matrices, a.x, a.y, a.z, b.x, b.y, b.z, 0.02f, color + (0xFF << 24)));
+            VertexConsumer.WORLD_MAIN.consume(GeometryHelper.line(matrices, a.x, a.y, a.z, b.x, b.y, b.z, 0.02f, color));
         }
     }
 
     @Override
     public boolean fire() {
-        if (!super.fire())
-            return false;
-        Vector3f pos = getPos(getSource());
-        curve.addPoint(pos.x, pos.y, pos.z);
+        boolean wasFiring = isFiring();
+        super.fire();
+
+        if (!wasFiring && isFiring()) {
+            Vector3f pos = getPos(getSource());
+            curve.addPoint(pos.x, pos.y, pos.z);
+        }
+
         return true;
     }
 
     @Override
     public boolean use() {
-        if (!super.use() || !(getSource().getWorld() instanceof RollerCoasterWorld rc))
-            return false;
+        boolean wasUsing = isUsing();
+        super.use();
+        boolean trigger = !wasUsing && isUsing();
+
+        if (!trigger || !(getSource().getWorld() instanceof RollerCoasterWorld rc))
+            return true;
 
         try {
             rc.setCurve(this.curve);

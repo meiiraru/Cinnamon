@@ -413,14 +413,14 @@ public abstract class LivingEntity extends PhysEntity {
 
     @Override
     public boolean useAction() {
-        //try firing the offhand item first
-        Item i = getOffhandItem();
-        if (i != null && i.fire())
+        //try using the mainhand item first
+        Item i = getHoldingItem();
+        if (i != null && i.use())
             return true;
 
-        //then use holding item
-        i = getHoldingItem();
-        if (i != null && i.use())
+        //then fire the offhand item
+        i = getOffhandItem();
+        if (i != null && i.fire())
             return true;
 
         return super.useAction();
@@ -428,13 +428,15 @@ public abstract class LivingEntity extends PhysEntity {
 
     @Override
     public void stopUsing() {
-        Item i = getOffhandItem();
-        //stop firing the offhand item first
+        //stop using the mainhand item first
+        Item i = getHoldingItem();
+        if (i != null)
+            i.stopUsing();
+
+        //then stop firing the offhand item
+        i = getOffhandItem();
         if (i != null)
             i.stopFiring();
-        //then stop using the holding item
-        else if ((i = getHoldingItem()) != null)
-            i.stopUsing();
 
         super.stopUsing();
     }
@@ -641,7 +643,7 @@ public abstract class LivingEntity extends PhysEntity {
         this.leftHanded = leftHanded;
     }
 
-    protected boolean getItemHand(Item item) {
+    public boolean getItemHand(Item item) {
         boolean lefty = isLeftHanded();
         if (item == getOffhandItem())
             lefty = !lefty;

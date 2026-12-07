@@ -41,18 +41,11 @@ public abstract class Weapon extends CooldownItem {
 
     @Override
     public boolean fire() {
-        if (!super.fire())
-            return false;
+        super.fire();
 
-        if (isOnCooldown()) {
-            if (ammo > 0 && !isOnFireCooldown()) {
-                breakCooldown();
-                shoot();
-            }
-            return true;
-        }
+        if (isOnCooldown() && ammo > 0 && !isOnFireCooldown())
+            breakCooldown();
 
-        shoot();
         return true;
     }
 

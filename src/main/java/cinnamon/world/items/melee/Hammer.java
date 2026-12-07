@@ -23,10 +23,10 @@ public class Hammer extends Item {
     protected final float range = 2.5f;
     protected final int damage = 5;
     protected final float knockback = 0.8f;
-    protected final int swingDelay = 20;
+    protected final int swingDelay = 10;
 
     protected final float specialKnockback = 1.5f;
-    protected final int specialDelay = 100;
+    protected final int specialDelay = 50;
 
     protected int delayTicks = 0;
     protected int specialTicks = 0;
@@ -54,26 +54,21 @@ public class Hammer extends Item {
 
         if (isFiring() && canAttack())
             attack();
+
+        if (isUsing() && canSpecial())
+            special();
     }
 
     @Override
     public boolean fire() {
-        boolean canFire = super.fire();
-
-        if (canFire && canAttack())
-            attack();
-
-        return canFire;
+        super.fire();
+        return true;
     }
 
     @Override
     public boolean use() {
-        boolean canUse = super.use();
-
-        if (canUse && canSpecial())
-            special();
-
-        return canUse;
+        super.use();
+        return true;
     }
 
     protected void attack() {
