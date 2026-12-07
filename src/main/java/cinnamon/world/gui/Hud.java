@@ -34,7 +34,6 @@ import cinnamon.world.entity.living.Player;
 import cinnamon.world.items.CooldownItem;
 import cinnamon.world.items.Inventory;
 import cinnamon.world.items.Item;
-import cinnamon.world.items.ItemRenderContext;
 import cinnamon.world.terrain.Terrain;
 import org.joml.Math;
 import org.joml.Vector3f;
@@ -154,7 +153,8 @@ public class Hud {
         drawHealth(matrices, entity, delta);
 
         //draw item stats
-        drawItemStats(matrices, entity.getHoldingItem(), delta);
+        float itemOffset = drawItemStats(matrices, entity.getOffhandItem(), delta, 0f);
+        drawItemStats(matrices, entity.getHoldingItem(), delta, itemOffset);
 
         //effects
         drawEffects(matrices, entity, delta);
@@ -242,9 +242,9 @@ public class Hud {
         matrices.popMatrix();
     }
 
-    protected void drawItemStats(MatrixStack matrices, Item item, float delta) {
+    protected float drawItemStats(MatrixStack matrices, Item item, float delta, float yOffset) {
         if (item == null)
-            return;
+            return 0f;
 
         Window window = Client.getInstance().window;
         boolean onCooldown = item instanceof CooldownItem ci && ci.isOnCooldown();
@@ -262,7 +262,7 @@ public class Hud {
 
         //transform matrices
         matrices.pushMatrix();
-        matrices.translate(window.getGUIWidth() - 12, window.getGUIHeight() - 12 - textHeight, 0f);
+        matrices.translate(window.getGUIWidth() - 12, window.getGUIHeight() - 12 - textHeight - yOffset, 0f);
 
         //render background
         UIHelper.nineQuad(
@@ -287,6 +287,7 @@ public class Hud {
         text.render(VertexConsumer.MAIN, matrices, 0f, 0f, Alignment.TOP_RIGHT);
 
         matrices.popMatrix();
+        return textHeight + 8f;
     }
 
     protected void drawEffects(MatrixStack matrices, LivingEntity entity, float delta) {
@@ -360,11 +361,12 @@ public class Hud {
         );
 
         //render items
-        for (int i = 0; i < count; i++, x += 16) {
+        float itemX = x;
+        for (int i = 0; i < count; i++, itemX += 16) {
             //render slot
             VertexConsumer.MAIN.consume(GeometryHelper.quad(
                             matrices,
-                            x, y, 16, 16,
+                            itemX, y, 16, 16,
                             i == selected ? 16f : 0f, 0f,
                             16, 16,
                             32, 16
@@ -373,26 +375,22 @@ public class Hud {
 
             //render item model
             Item item = inventory.getItem(i);
-            if (item != null) {
-                matrices.pushMatrix();
-                matrices.translate(x + 8, y + 8, 5f);
-                matrices.rotateY(-90);
-                matrices.rotateX(35);
-                matrices.scale(-8);
-
-                item.render(ItemRenderContext.HUD, matrices, delta);
-
-                matrices.popMatrix();
-
-                if (item.getStackSize() > 1) {
-                    matrices.pushMatrix();
-                    matrices.translate(0f, 0f, Math.max(15f, UIHelper.getDepthOffset()));
-                    Text.of(item.getCount()).withStyle(Style.EMPTY.outlined(true).guiSkin(SKIN))
-                            .render(VertexConsumer.MAIN, matrices, x + 16, y + 16 + 2, Alignment.BOTTOM_RIGHT);
-                    matrices.popMatrix();
-                }
-            }
+            UIHelper.renderItemModel(item, matrices, itemX, y, UIHelper.getDepthOffset(), delta, SKIN);
         }
+
+        //render offhand slot
+        Item offhand = entity.getOffhandItem();
+        if (offhand == null)
+            return;
+
+        float offhandX = entity.isLeftHanded() ? x + 16 * count + 8f : x - 8f - 16 - 8f;
+
+        //bg
+        UIHelper.nineQuad(VertexConsumer.MAIN, matrices, HOTBAR_BG, offhandX, y - 2f, 16 + 8f, 16 + 4f, 0f, 0f, 16, 16, 16, 16);
+        //slot
+        VertexConsumer.MAIN.consume(GeometryHelper.quad(matrices, offhandX + 4f, y, 16, 16, 0f, 0f, 16, 16, 32, 16), HOTBAR);
+        //item
+        UIHelper.renderItemModel(offhand, matrices, offhandX + 4f, y, UIHelper.getDepthOffset(), delta, SKIN);
     }
 
     protected void drawHitDirection(MatrixStack matrices, Player player, float delta) {

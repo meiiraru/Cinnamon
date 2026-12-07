@@ -16,7 +16,6 @@ import cinnamon.utils.UIHelper;
 import cinnamon.world.entity.living.LivingEntity;
 import cinnamon.world.items.Inventory;
 import cinnamon.world.items.Item;
-import cinnamon.world.items.ItemRenderContext;
 import org.joml.Math;
 
 import java.util.ArrayList;
@@ -168,13 +167,13 @@ public class InventoryScreen extends Screen {
                 slotY = (height - h - 4f - 16f) / 2f + 4f + y * 16;
             }
 
-            renderItem(matrices, item, slotX, slotY, delta);
+            UIHelper.renderItemModel(item, matrices, slotX, slotY, UIHelper.getDepthOffset() + 10f, delta, null);
         }
 
         if (cursorItem != null) {
             matrices.pushMatrix();
             matrices.translate(0, 0, UIHelper.getDepthOffset() + 5f);
-            renderItem(matrices, cursorItem, mouseX - 8, mouseY - 8, delta);
+            UIHelper.renderItemModel(cursorItem, matrices, mouseX - 8, mouseY - 8, UIHelper.getDepthOffset() + 10f, delta, null);
             matrices.popMatrix();
         }
 
@@ -184,26 +183,6 @@ public class InventoryScreen extends Screen {
             matrices.pushMatrix();
             matrices.translate(0, 0, UIHelper.getDepthOffset() * 2f + 10f);
             UIHelper.renderTooltip(matrices, mouseX, mouseY - 24, Text.translated(hoveredItem.getId()));
-            matrices.popMatrix();
-        }
-    }
-
-    protected void renderItem(MatrixStack matrices, Item item, float x, float y, float delta) {
-        matrices.pushMatrix();
-        matrices.translate(x + 8, y + 8, 5f);
-        matrices.rotateY(-90);
-        matrices.rotateX(35);
-        matrices.scale(-8);
-
-        item.render(ItemRenderContext.HUD, matrices, delta);
-
-        matrices.popMatrix();
-
-        if (item.getStackSize() > 1) {
-            matrices.pushMatrix();
-            matrices.translate(x, y, UIHelper.getDepthOffset() + 10f);
-            Text.of(item.getCount()).withStyle(Style.EMPTY.outlined(true))
-                    .render(VertexConsumer.MAIN, matrices, 16, 16 + 2, Alignment.BOTTOM_RIGHT);
             matrices.popMatrix();
         }
     }

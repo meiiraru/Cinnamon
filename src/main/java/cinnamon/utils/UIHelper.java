@@ -18,6 +18,8 @@ import cinnamon.text.Style;
 import cinnamon.text.Text;
 import cinnamon.vr.XrManager;
 import cinnamon.vr.XrRenderer;
+import cinnamon.world.items.Item;
+import cinnamon.world.items.ItemRenderContext;
 import org.joml.Math;
 import org.joml.Vector4f;
 
@@ -467,5 +469,28 @@ public class UIHelper {
 
     public static float getDepthOffset() {
         return XrManager.isInXR() ? XrRenderer.DEPTH_OFFSET : DEPTH_OFFSET;
+    }
+
+    public static void renderItemModel(Item item, MatrixStack matrices, float x, float y, float textZ, float delta, Resource textSkin) {
+        if (item == null)
+            return;
+
+        matrices.pushMatrix();
+        matrices.translate(x + 8, y + 8, 5f);
+        matrices.rotateY(-90);
+        matrices.rotateX(35);
+        matrices.scale(-8);
+
+        item.render(ItemRenderContext.HUD, matrices, delta);
+
+        matrices.popMatrix();
+
+        if (item.getStackSize() > 1) {
+            matrices.pushMatrix();
+            matrices.translate(x, y, textZ);
+            Text.of(item.getCount()).withStyle(Style.EMPTY.outlined(true).guiSkin(textSkin))
+                    .render(VertexConsumer.MAIN, matrices, 16, 16 + 2, Alignment.BOTTOM_RIGHT);
+            matrices.popMatrix();
+        }
     }
 }
