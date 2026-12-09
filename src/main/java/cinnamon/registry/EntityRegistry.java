@@ -10,6 +10,7 @@ public enum EntityRegistry {
     ENEMY,
     PLAYER,
     DUMMY,
+    TARGET,
 
     //projectiles
     CANDY,

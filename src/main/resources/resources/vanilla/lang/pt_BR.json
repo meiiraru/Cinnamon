@@ -457,6 +457,7 @@
   "living_entity.pancake": "Panqueca",
   "living_entity.coxinha": "Coxinha",
   "living_entity.dummy": "Boneco de Teste",
+  "living_entity.target": "Alvo",
 
   "sound_system_entity": "Sistema de Som",
   "sound_system_entity.speaker": "Alto-falante",

@@ -472,6 +472,7 @@
   "living_entity.pancake": "Pancake",
   "living_entity.coxinha": "Coxinha",
   "living_entity.dummy": "Dummy",
+  "living_entity.target": "Target",
 
   "sound_system_entity": "Sound System Entity",
   "sound_system_entity.speaker": "Speaker",
