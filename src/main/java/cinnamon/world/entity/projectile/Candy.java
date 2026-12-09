@@ -15,13 +15,14 @@ import java.util.UUID;
 public class Candy extends Projectile {
 
     public static final int DAMAGE = 2;
+    public static final int PIERCE = 1;
     public static final int LIFETIME = 50;
     public static final float SPEED = 1.5f;
     public static final float CRIT_CHANCE = 0.15f;
     private static final float BOUNCINESS = 0.7f;
 
     public Candy(UUID uuid, UUID owner) {
-        super(uuid, EntityModelRegistry.CANDY.resource, DAMAGE, LIFETIME, SPEED, CRIT_CHANCE, owner);
+        super(uuid, EntityModelRegistry.CANDY.resource, DAMAGE, PIERCE, LIFETIME, SPEED, CRIT_CHANCE, owner);
         setGravity(0.5f);
     }
 

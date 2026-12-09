@@ -16,6 +16,7 @@ import java.util.UUID;
 public class RiceBall extends Projectile {
 
     public static final int DAMAGE = 15;
+    public static final int PIERCE = 1;
     public static final int LIFETIME = 2;
     public static final float SPEED = 1.25f;
     public static final float CRIT_CHANCE = 0.15f;
@@ -24,7 +25,7 @@ public class RiceBall extends Projectile {
     public static final int SPLIT_AMOUNT = 15;
 
     public RiceBall(UUID uuid, UUID owner) {
-        super(uuid, EntityModelRegistry.RICE_BALL.resource, DAMAGE, LIFETIME, SPEED, 0f, owner);
+        super(uuid, EntityModelRegistry.RICE_BALL.resource, DAMAGE, PIERCE, LIFETIME, SPEED, 0f, owner);
     }
 
     @Override

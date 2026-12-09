@@ -20,7 +20,7 @@ public class Brick extends Projectile {
     public static final Resource BREAK_SOUND = new Resource("sounds/entity/projectile/brick/break.ogg");
 
     public Brick(UUID uuid, UUID owner) {
-        super(uuid, EntityModelRegistry.BRICK.resource, 8, -1, 1.25f, 0f, owner);
+        super(uuid, EntityModelRegistry.BRICK.resource, 8, 1, -1, 1.25f, 0f, owner);
         setGravity(1f);
         setCanSelfDamage(true);
         setRot((float) (Math.random() * 360f), (float) (Math.random() * 360f), (float) (Math.random() * 360f));

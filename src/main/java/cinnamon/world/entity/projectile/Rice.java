@@ -14,9 +14,10 @@ import java.util.UUID;
 public class Rice extends Projectile {
 
     public static final int DAMAGE = 2;
+    public static final int PIERCE = 1;
 
     public Rice(UUID uuid, UUID owner, int lifetime, float speed, float critChance) {
-        super(uuid, EntityModelRegistry.RICE.resource, DAMAGE, lifetime, speed, critChance, owner);
+        super(uuid, EntityModelRegistry.RICE.resource, DAMAGE, PIERCE, lifetime, speed, critChance, owner);
     }
 
     public Rice(UUID uuid, UUID owner) {

@@ -24,13 +24,14 @@ public class PaintBall extends Projectile {
     public static final Resource DECAL_RESOURCE = new Resource("textures/misc/paint_splatter.png");
 
     public static final int DAMAGE = 0;
+    public static final int PIERCE = 1;
     public static final int LIFETIME = 15;
     public static final float SPEED = 5f;
 
     private final int color;
 
     public PaintBall(UUID uuid, UUID owner, int color) {
-        super(uuid, EntityModelRegistry.PAINT_BALL.resource, DAMAGE, LIFETIME, SPEED, 0f, owner);
+        super(uuid, EntityModelRegistry.PAINT_BALL.resource, DAMAGE, PIERCE, LIFETIME, SPEED, 0f, owner);
         this.color = color;
     }
 

@@ -15,6 +15,8 @@ import cinnamon.world.world.WorldClient;
 import org.joml.Math;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public abstract class Projectile extends PhysEntity {
@@ -24,19 +26,23 @@ public abstract class Projectile extends PhysEntity {
     protected final float critChance;
     protected int damage;
     protected boolean crit;
+    protected int pierce;
 
     protected boolean canSelfDamage = false;
     protected boolean leftOwner = false;
 
+    protected final List<PhysEntity> entitiesHit = new ArrayList<>();
+
     protected int lifetime;
 
-    public Projectile(UUID uuid, Resource model, int damage, int lifetime, float speed, float critChance, UUID owner) {
+    public Projectile(UUID uuid, Resource model, int damage, int pierce, int lifetime, float speed, float critChance, UUID owner) {
         super(uuid, model);
         this.lifetime = lifetime;
         this.speed = speed;
         this.damage = damage;
         this.critChance = critChance;
         this.owner = owner;
+        this.pierce = Math.max(pierce, 1);
         setGravity(0f);
     }
 
@@ -108,12 +114,16 @@ public abstract class Projectile extends PhysEntity {
         if (!canHit(entity, result, toMove))
             return;
 
-        if (applyDamage((LivingEntity) entity))
-            remove();
+        if (applyDamage((LivingEntity) entity)) {
+            entitiesHit.add(entity);
+            pierce--;
+            if (pierce <= 0)
+                remove();
+        }
     }
 
     protected boolean canHit(PhysEntity entity, Hit result, Vector3f toMove) {
-        return !isRemoved() && entity instanceof LivingEntity living && (!living.getUUID().equals(getOwner()) || (canSelfDamage() && hasLeftOwner()));
+        return !isRemoved() && !entitiesHit.contains(entity) && entity instanceof LivingEntity living && (!living.getUUID().equals(getOwner()) || (canSelfDamage() && hasLeftOwner()));
     }
 
     protected boolean applyDamage(LivingEntity target) {
@@ -183,5 +193,13 @@ public abstract class Projectile extends PhysEntity {
     @Override
     public boolean isTargetable() {
         return false;
+    }
+
+    public int getPierce() {
+        return pierce;
+    }
+
+    public void setPierce(int pierce) {
+        this.pierce = pierce;
     }
 }

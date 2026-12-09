@@ -28,6 +28,7 @@ public class Potato extends Projectile {
     public static final Resource INFLATE_SOUND = new Resource("sounds/entity/projectile/potato/inflate.ogg");
 
     public static final int DAMAGE = 8;
+    public static final int PIERCE = 1;
     public static final float EXPLOSION_RANGE = 3f;
     public static final float EXPLOSION_STRENGTH = 1f;
     public static final int LIFETIME = 100;
@@ -39,7 +40,7 @@ public class Potato extends Projectile {
     private int state = 0, easing = 0;
 
     public Potato(UUID uuid, UUID owner) {
-        super(uuid, EntityModelRegistry.POTATO.resource, DAMAGE, LIFETIME, SPEED, CRIT_CHANCE, owner);
+        super(uuid, EntityModelRegistry.POTATO.resource, DAMAGE, PIERCE, LIFETIME, SPEED, CRIT_CHANCE, owner);
         setGravity(1f);
     }
 

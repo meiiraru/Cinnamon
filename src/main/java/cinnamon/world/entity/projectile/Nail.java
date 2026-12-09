@@ -22,7 +22,7 @@ public class Nail extends Projectile {
     protected boolean collided = false;
 
     public Nail(UUID uuid, UUID owner) {
-        super(uuid, EntityModelRegistry.NAIL.resource, 1, LIFETIME, 3f, 0.1f, owner);
+        super(uuid, EntityModelRegistry.NAIL.resource, 1, 2, LIFETIME, 3f, 0.1f, owner);
         this.setGravity(1f);
         this.setCanSelfDamage(true);
     }
