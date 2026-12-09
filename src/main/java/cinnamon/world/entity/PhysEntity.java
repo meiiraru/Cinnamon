@@ -16,7 +16,7 @@ import java.util.UUID;
 
 public abstract class PhysEntity extends Entity {
 
-    private static final Vector3f SMALL_IMPULSE = new Vector3f(0, -Maths.EPSILON, 0);
+    public static final Vector3f SMALL_IMPULSE = new Vector3f(0, -Maths.EPSILON, 0);
 
     protected final Vector3f
             motion = new Vector3f(),
@@ -24,6 +24,7 @@ public abstract class PhysEntity extends Entity {
 
     protected boolean onGround;
     protected float gravity = 1f;
+
     protected Mask
             entityCollisionMask = new Mask(),
             terrainCollisionMask = new Mask();

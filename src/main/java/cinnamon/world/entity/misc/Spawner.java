@@ -106,4 +106,9 @@ public class Spawner<E extends Entity> extends Entity {
     public Vector3f getExtents() {
         return extents;
     }
+
+    @Override
+    public boolean isTargetable() {
+        return false;
+    }
 }

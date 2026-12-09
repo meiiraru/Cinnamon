@@ -538,35 +538,11 @@ public abstract class Entity extends WorldObject {
         return getUUID().toString();
     }
 
-    public boolean attackAction() {
-        //attack entity
-        Pair<Hit, ? extends WorldObject> facingObject = getLookingObject(getAttackRange());
-        return facingObject != null && facingObject.second() instanceof Entity e && e.onAttacked(this, facingObject.first());
-    }
-
-    public void stopAttacking() {}
-
-    public boolean useAction() {
-        //interact with object
-        Pair<Hit, ? extends WorldObject> facingObject = getLookingObject(getPickRange());
-        if (facingObject == null)
-            return false;
-
-        //use entity
-        if (facingObject.second() instanceof Entity e && e.onUse(this, facingObject.first()))
-            return true;
-
-        //interact terrain
-        return facingObject.second() instanceof Terrain t && t.interact(this, facingObject.first());
-    }
-
-    public void stopUsing() {}
-
-    public boolean onUse(Entity source, Hit hit) {
+    public boolean onAttacked(Entity source, Hit hit) {
         return false;
     }
 
-    public boolean onAttacked(Entity source, Hit hit) {
+    public boolean onInteracted(Entity source, Hit hit) {
         return false;
     }
 

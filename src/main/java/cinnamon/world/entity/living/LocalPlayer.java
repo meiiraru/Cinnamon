@@ -20,7 +20,6 @@ import cinnamon.vr.XrRenderer;
 import cinnamon.world.Abilities;
 import cinnamon.world.WorldObject;
 import cinnamon.world.entity.Entity;
-import cinnamon.world.entity.PhysEntity;
 import cinnamon.world.terrain.Terrain;
 import cinnamon.world.world.WorldClient;
 import org.joml.Quaternionf;
@@ -30,7 +29,7 @@ import java.util.UUID;
 
 public class LocalPlayer extends Player {
 
-    protected int lastMouseTime = 0;
+    protected int interactCooldown = 0;
     protected int selectedTerrain = TerrainRegistry.BOX.ordinal();
     protected int selectedMaterial = MaterialRegistry.GRASS.ordinal();
 
@@ -54,8 +53,8 @@ public class LocalPlayer extends Player {
     public void tick() {
         super.tick();
 
-        if (lastMouseTime > 0)
-            lastMouseTime--;
+        if (interactCooldown > 0)
+            interactCooldown--;
     }
 
     @Override
@@ -94,18 +93,28 @@ public class LocalPlayer extends Player {
 
     @Override
     public boolean attackAction() {
+        //reset cooldown if not attacking
+        if (!wasAttacking)
+            interactCooldown = 0;
+
+        //on cooldown - skip
+        if (interactCooldown > 0)
+            return false;
+
+        //try to attack using holding item or looking entity
         if (super.attackAction()) {
-            lastMouseTime = getInteractionDelay();
+            interactCooldown = getInteractCooldown();
             return true;
         }
 
-        if (!getAbilities().get(Abilities.Ability.CAN_BUILD) || lastMouseTime > 0)
+        //could not attack so we try to break terrain if we can build
+        if (!getAbilities().get(Abilities.Ability.CAN_BUILD))
             return false;
 
         Pair<Hit, ? extends WorldObject> hit = XrManager.isInXR() ? raycastHand(null, getPickRange()) : getLookingObject(getPickRange());
         if (hit != null && hit.second() instanceof Terrain t && t.canBreak(this)) {
             getWorld().removeTerrain(t);
-            lastMouseTime = getInteractionDelay();
+            interactCooldown = getInteractCooldown();
             return true;
         }
 
@@ -113,21 +122,25 @@ public class LocalPlayer extends Player {
     }
 
     @Override
-    public void stopAttacking() {
-        super.stopAttacking();
-        lastMouseTime = 0;
-    }
-
-    @Override
     public boolean useAction() {
-        boolean canBuild = getAbilities().get(Abilities.Ability.CAN_BUILD);
+        //reset cooldown if not using
+        if (!wasUsing)
+            interactCooldown = 0;
 
+        //on cooldown - skip
+        if (interactCooldown > 0)
+            return false;
+
+        //try to use holding item or looking entity/terrain
+        //but if the player is sneaking and can build, we will try to build instead
+        boolean canBuild = getAbilities().get(Abilities.Ability.CAN_BUILD);
         if ((!pressingSneak || !canBuild) && super.useAction()) {
-            lastMouseTime = getInteractionDelay();
+            interactCooldown = getInteractCooldown();
             return true;
         }
 
-        if (!canBuild || lastMouseTime > 0)
+        //could not use so we try to place terrain if we can build
+        if (!canBuild)
             return false;
 
         Pair<Hit, ? extends WorldObject> hit = XrManager.isInXR() ? raycastHand(null, getPickRange()) : getLookingObject(getPickRange());
@@ -138,7 +151,7 @@ public class LocalPlayer extends Player {
 
             AABB entities = new AABB().translate(tpos).expand(1f, 1f, 1f);
             for (Entity entity : getWorld().getEntities(entities)) {
-                if (entity instanceof PhysEntity)
+                if (entity instanceof LivingEntity)
                     return false;
             }
 
@@ -148,17 +161,11 @@ public class LocalPlayer extends Player {
             tt.setPos(tpos.x, tpos.y, tpos.z);
             getWorld().addTerrain(tt);
 
-            lastMouseTime = getInteractionDelay();
+            interactCooldown = getInteractCooldown();
             return true;
         }
 
         return false;
-    }
-
-    @Override
-    public void stopUsing() {
-        super.stopUsing();
-        lastMouseTime = 0;
     }
 
     public void pick() {
@@ -178,13 +185,7 @@ public class LocalPlayer extends Player {
         }
     }
 
-    @Override
-    public void setSelectedItem(int index) {
-        super.setSelectedItem(index);
-        lastMouseTime = 0;
-    }
-
-    private int getInteractionDelay() {
+    private int getInteractCooldown() {
         return getAbilities().get(Abilities.Ability.GOD_MODE) ? 5 : 7;
     }
 

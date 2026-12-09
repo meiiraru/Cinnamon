@@ -635,6 +635,7 @@
   "setting.controls.keybind.item.pick": "Pegar",
   "setting.controls.keybind.item.drop": "Soltar",
   "setting.controls.keybind.item.reload": "Recarregar",
+  "setting.controls.keybind.item.interact": "Interagir",
 
   "setting.controls.keybind.inv": "Inventário",
   "setting.controls.keybind.inv.open_inv": "Abrir Inventário",

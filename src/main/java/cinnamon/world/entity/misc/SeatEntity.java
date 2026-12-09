@@ -34,4 +34,9 @@ public class SeatEntity extends Entity {
     public EntityRegistry getType() {
         return EntityRegistry.SEAT;
     }
+
+    @Override
+    public boolean isTargetable() {
+        return false;
+    }
 }

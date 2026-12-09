@@ -651,6 +651,7 @@
   "setting.controls.keybind.item.pick": "Pick",
   "setting.controls.keybind.item.drop": "Drop",
   "setting.controls.keybind.item.reload": "Reload",
+  "setting.controls.keybind.item.interact": "Interact",
 
   "setting.controls.keybind.inv": "Inventory",
   "setting.controls.keybind.inv.open_inv": "Open Inventory",

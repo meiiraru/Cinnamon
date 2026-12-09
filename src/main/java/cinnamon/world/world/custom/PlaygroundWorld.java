@@ -296,7 +296,7 @@ public class PlaygroundWorld extends WorldClient {
             }
 
             @Override
-            public boolean onUse(Entity source, Hit hit) {
+            public boolean onInteracted(Entity source, Hit hit) {
                 if (petted == 0) {
                     petted = 5;
                     TextParticle tp = new TextParticle(Text.of(Maths.randomArr(msg)).withStyle(Style.EMPTY.outlined(true)), 60, getAABB().getRandomPoint(new Vector3f()));

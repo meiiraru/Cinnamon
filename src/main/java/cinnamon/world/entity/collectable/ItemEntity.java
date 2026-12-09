@@ -8,6 +8,7 @@ import cinnamon.registry.EntityRegistry;
 import cinnamon.render.Camera;
 import cinnamon.sound.SoundCategory;
 import cinnamon.utils.Resource;
+import cinnamon.world.entity.Entity;
 import cinnamon.world.entity.PhysEntity;
 import cinnamon.world.entity.living.LivingEntity;
 import cinnamon.world.items.Item;
@@ -116,6 +117,19 @@ public class ItemEntity extends Collectable {
         }
 
         super.collideEntity(entity, result, toMove);
+    }
+
+    @Override
+    public boolean onInteracted(Entity source, Hit hit) {
+        if (source instanceof PhysEntity pe) {
+            if (!isRemoved() && onPickUp(pe)) {
+                this.remove();
+                return true;
+            }
+            return false;
+        }
+
+        return super.onInteracted(source, hit);
     }
 
     @Override

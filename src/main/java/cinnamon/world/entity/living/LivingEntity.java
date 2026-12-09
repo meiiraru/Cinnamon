@@ -47,7 +47,7 @@ public abstract class LivingEntity extends PhysEntity {
     private int maxHealth;
     private boolean leftHanded = false;
 
-    private boolean wasAttacking, wasUsing;
+    protected boolean wasAttacking, wasUsing;
 
     public LivingEntity(UUID uuid, Resource model, float eyeHeight, int maxHealth, int inventorySize) {
         super(uuid, model);
@@ -96,13 +96,17 @@ public abstract class LivingEntity extends PhysEntity {
                     }
                 }
         ).bindClick(
+                "interact", Settings.interact.get(),
+                clicks -> this.interactAction()
+        ).bindClick(
                 "drop", Settings.drop.get(),
                 clicks -> dropItem(-1, InputManager.isModsPressed(GLFW.GLFW_MOD_CONTROL) ? -1 : clicks)
         ).bindClick(
                 "reload", Settings.reload.get(),
                 clicks -> {
-                    Item item = getHoldingItem();
-                    if (item instanceof Weapon weapon)
+                    if (getHoldingItem() instanceof Weapon weapon)
+                        weapon.reload();
+                    else if (getOffhandItem() instanceof Weapon weapon)
                         weapon.reload();
                 }
         ).bindClick(
@@ -393,40 +397,33 @@ public abstract class LivingEntity extends PhysEntity {
         //    ServerConnection.connection.sendToAllUDP(new SyncHealth().entity(getUUID()).health(health));
     }
 
-    @Override
     public boolean attackAction() {
         //attack using holding item
         if (getHoldingItem() != null && getHoldingItem().fire())
             return true;
 
-        return super.attackAction();
+        //attack looking entity
+        Pair<Hit, ? extends WorldObject> facingObject = getLookingObject(getAttackRange());
+        return facingObject != null && facingObject.second() instanceof Entity e && e.onAttacked(this, facingObject.first());
     }
 
-    @Override
     public void stopAttacking() {
         Item i = getHoldingItem();
         if (i != null)
             i.stopFiring();
-
-        super.stopAttacking();
     }
 
-    @Override
     public boolean useAction() {
-        //try using the mainhand item first
+        //try using the mainhand item
         Item i = getHoldingItem();
         if (i != null && i.use())
             return true;
 
         //then fire the offhand item
         i = getOffhandItem();
-        if (i != null && i.fire())
-            return true;
-
-        return super.useAction();
+        return i != null && i.fire();
     }
 
-    @Override
     public void stopUsing() {
         //stop using the mainhand item first
         Item i = getHoldingItem();
@@ -437,8 +434,27 @@ public abstract class LivingEntity extends PhysEntity {
         i = getOffhandItem();
         if (i != null)
             i.stopFiring();
+    }
 
-        super.stopUsing();
+    public boolean interactAction() {
+        //interact with object
+        Pair<Hit, ? extends WorldObject> facingObject = getLookingObject(getPickRange());
+        if (facingObject != null) {
+            //use entity
+            if (facingObject.second() instanceof Entity e && e.onInteracted(this, facingObject.first()))
+                return true;
+            //interact terrain
+            if (facingObject.second() instanceof Terrain t && t.interact(this, facingObject.first()))
+                return true;
+        }
+
+        //stop riding if riding
+        if (isRiding()) {
+            stopRiding();
+            return true;
+        }
+
+        return false;
     }
 
     public int giveItem(Item item) {

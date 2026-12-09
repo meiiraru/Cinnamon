@@ -91,7 +91,7 @@ public class SATHelper {
 
             if (overlap < minDepth) {
                 minDepth = overlap;
-                minAxis.set(axis);
+                minAxis.set(tempNormAxis);
             }
         }
 
@@ -104,7 +104,7 @@ public class SATHelper {
 
                 if (overlap < minDepth) {
                     minDepth = overlap;
-                    minAxis.set(axis);
+                    minAxis.set(tempNormAxis);
                 }
             }
 
@@ -118,7 +118,7 @@ public class SATHelper {
 
                     if (overlap < minDepth) {
                         minDepth = overlap;
-                        minAxis.set(tempCross);
+                        minAxis.set(tempNormAxis);
                     }
                 }
             }

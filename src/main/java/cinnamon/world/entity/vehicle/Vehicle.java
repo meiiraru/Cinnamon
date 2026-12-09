@@ -37,8 +37,8 @@ public abstract class Vehicle extends PhysEntity {
     }
 
     @Override
-    public boolean onUse(Entity source, Hit hit) {
-        return this.addRider(source) || super.onUse(source, hit);
+    public boolean onInteracted(Entity source, Hit hit) {
+        return this.addRider(source) || super.onInteracted(source, hit);
     }
 
     @Override

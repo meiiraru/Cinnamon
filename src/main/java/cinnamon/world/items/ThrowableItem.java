@@ -71,12 +71,12 @@ public abstract class ThrowableItem extends Item {
 
     protected Vector3f getThrowPosition(float delta) {
         LivingEntity src = getSource();
-        return src.getHandPos(src.isLeftHanded(), delta);
+        return src.getHandPos(src.getItemHand(this), delta);
     }
 
     protected Vector3f getThrowDirection(float delta) {
         LivingEntity src = getSource();
-        return src.getAimDir(src.isLeftHanded(), delta, 20f);
+        return src.getAimDir(src.getItemHand(this), delta, 20f);
     }
 
     protected void shoot(float force) {

@@ -155,11 +155,12 @@ public class Settings {
             lookDown  = new Setting.Keybind("controls.keybind.camera.look_down", GLFW_KEY_DOWN, KEY),
 
             //item
-            attack = new Setting.Keybind("controls.keybind.item.attack", GLFW_MOUSE_BUTTON_1, MOUSE),
-            use    = new Setting.Keybind("controls.keybind.item.use", GLFW_MOUSE_BUTTON_2, MOUSE),
-            pick   = new Setting.Keybind("controls.keybind.item.pick", GLFW_MOUSE_BUTTON_3, MOUSE),
-            drop   = new Setting.Keybind("controls.keybind.item.drop", GLFW_KEY_Q, KEY),
-            reload = new Setting.Keybind("controls.keybind.item.reload", GLFW_KEY_R, KEY),
+            attack   = new Setting.Keybind("controls.keybind.item.attack", GLFW_MOUSE_BUTTON_1, MOUSE),
+            use      = new Setting.Keybind("controls.keybind.item.use", GLFW_MOUSE_BUTTON_2, MOUSE),
+            pick     = new Setting.Keybind("controls.keybind.item.pick", GLFW_MOUSE_BUTTON_3, MOUSE),
+            drop     = new Setting.Keybind("controls.keybind.item.drop", GLFW_KEY_Q, KEY),
+            reload   = new Setting.Keybind("controls.keybind.item.reload", GLFW_KEY_R, KEY),
+            interact = new Setting.Keybind("controls.keybind.item.interact", GLFW_KEY_E, KEY),
 
             //inventory
             prevSlot = new Setting.Keybind("controls.keybind.inv.prev_slot", 2, MOUSE_SCROLL),

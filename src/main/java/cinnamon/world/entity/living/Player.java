@@ -171,11 +171,7 @@ public class Player extends LivingEntity {
         this.sneaking = sneaking;
         this.sprinting = (this.isSprinting() || sprinting) && !sneaking && pressingForwards && !isRiding();
         this.flying = (flying && getAbilities().get(Abilities.Ability.CAN_FLY)) || getAbilities().get(Abilities.Ability.NOCLIP);
-
         this.checkSneak |= sneaking;
-
-        if (this.isRiding() && sneaking)
-            this.stopRiding();
     }
 
     @Override

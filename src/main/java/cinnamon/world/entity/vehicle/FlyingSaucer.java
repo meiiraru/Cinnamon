@@ -19,7 +19,7 @@ public class FlyingSaucer extends Vehicle {
         setGravity(0.25f);
         getController().bindVector3D(
                 "steering", Settings.left.get(), Settings.right.get(),
-                Settings.jump.get(), Settings.sprint.get(),
+                Settings.jump.get(), Settings.sneak.get(),
                 Settings.forward.get(), Settings.backward.get(),
                 this::impulse
         ).bindVector2D(

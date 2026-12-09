@@ -75,4 +75,9 @@ public class TriggerArea extends Entity {
     public void setExitTrigger(Consumer<Entity> exitTrigger) {
         this.exitTrigger = exitTrigger;
     }
+
+    @Override
+    public boolean isTargetable() {
+        return false;
+    }
 }

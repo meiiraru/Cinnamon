@@ -128,4 +128,9 @@ public class  Firework extends PhysEntity {
 
         remove();
     }
+
+    @Override
+    public boolean isTargetable() {
+        return false;
+    }
 }
