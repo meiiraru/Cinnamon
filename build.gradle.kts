@@ -115,6 +115,10 @@ tasks.jar {
 
 tasks.processResources {
     dependsOn("updateVersionFile")
+    eachFile {
+        relativePath = relativePath.prepend("resources")
+    }
+    includeEmptyDirs = false
 }
 
 tasks.test {
@@ -150,7 +154,7 @@ tasks.register<Jar>("fatJar") {
 tasks.register<DefaultTask>("updateVersionFile") {
     description = "Updates the version file with the current project version"
     val projectVersion = project.provider { project.version.toString() }
-    val versionFile = file("src/main/resources/resources/vanilla/version")
+    val versionFile = file("src/main/resources/vanilla/version")
     outputs.file(versionFile)
 
     doLast {
@@ -189,7 +193,7 @@ tasks.register<Exec>("packageApp") {
     }
 
     val iconExtension = if (isWindows) "ico" else "png"
-    val iconFile = file("src/main/resources/resources/vanilla/textures/icon.$iconExtension")
+    val iconFile = file("src/main/resources/vanilla/textures/icon.$iconExtension")
 
     workingDir = projectDir
 
