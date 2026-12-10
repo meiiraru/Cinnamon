@@ -145,14 +145,19 @@ public class Cinnamon {
         //set window size and position
         glfwSetWindowSizeLimits(window, 320, 240, GLFW_DONT_CARE, GLFW_DONT_CARE);
 
-        GLFWVidMode vidMode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+        long primaryMonitor = glfwGetPrimaryMonitor();
+        GLFWVidMode vidMode = glfwGetVideoMode(primaryMonitor);
         if (vidMode != null) {
+            int[] x = new int[1], y = new int[1];
+            glfwGetMonitorPos(primaryMonitor, x, y);
+
             int ww = vidMode.width();
             int wh = vidMode.height();
             width = Math.min(width, ww);
             height = Math.min(height, wh);
+
             client.window.setSize(width, height);
-            client.window.setPos((ww - width) / 2, (wh - height) / 2);
+            client.window.setPos(x[0] + (ww - width) / 2, y[0] + (wh - height) / 2);
         }
 
         //and then show the window
