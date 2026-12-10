@@ -1,5 +1,6 @@
 package cinnamon.world.entity.living;
 
+import cinnamon.math.Maths;
 import cinnamon.math.collision.Hit;
 import cinnamon.registry.EntityRegistry;
 import cinnamon.registry.LivingModelRegistry;
@@ -21,7 +22,7 @@ public class Enemy extends LivingEntity {
     protected Entity target;
 
     public Enemy(UUID uuid, int inventorySize, AIBehaviour... behaviours) {
-        this(uuid, LivingModelRegistry.random(), inventorySize, behaviours);
+        this(uuid, Maths.randomArr(LivingModelRegistry.FOOD_MODELS), inventorySize, behaviours);
     }
 
     private Enemy(UUID uuid, LivingModelRegistry entityModel, int inventorySize, AIBehaviour... behaviours) {

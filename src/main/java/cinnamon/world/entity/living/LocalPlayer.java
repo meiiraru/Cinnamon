@@ -34,7 +34,7 @@ public class LocalPlayer extends Player {
     protected int selectedMaterial = MaterialRegistry.GRASS.ordinal();
 
     public LocalPlayer(String name) {
-        this(name, LivingModelRegistry.random());
+        this(name, Maths.randomArr(LivingModelRegistry.FOOD_MODELS));
     }
 
     public LocalPlayer(String name, LivingModelRegistry model) {
