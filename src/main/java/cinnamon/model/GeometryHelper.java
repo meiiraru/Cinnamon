@@ -585,18 +585,41 @@ public final class GeometryHelper {
      * @param width The thickness of the line
      * @param color The color of the line in {@code ARGB} format
      * @return A 2D array of {@link Vertex} representing the line mesh, where each inner array represents a quad of the line
+     * @see #line(MatrixStack, float, float, float, float, float, float, float, boolean, int)
      */
     public static Vertex[][] line(MatrixStack matrices, float x0, float y0, float z0, float x1, float y1, float z1, float width, int color) {
+        return line(matrices, x0, y0, z0, x1, y1, z1, width, true, color);
+    }
+
+    /**
+     * Generates a 3D line mesh
+     * @param matrices The matrix stack to apply transformations to the vertices
+     * @param x0 The starting x position of the line
+     * @param y0 The starting y position of the line
+     * @param z0 The starting z position of the line
+     * @param x1 The ending x position of the line
+     * @param y1 The ending y position of the line
+     * @param z1 The ending z position of the line
+     * @param width The thickness of the line
+     * @param box Whether to generate the line as a box {@code (true)} or as a cross {@code (false)}
+     * @param color The color of the line in {@code ARGB} format
+     * @return A 2D array of {@link Vertex} representing the line mesh, where each inner array represents a quad of the line
+     * @see #line(MatrixStack, float, float, float, float, float, float, float, int)
+     */
+    public static Vertex[][] line(MatrixStack matrices, float x0, float y0, float z0, float x1, float y1, float z1, float width, boolean box, int color) {
         //grab direction
         Vector3f diff = new Vector3f(x1 - x0, y1 - y0, z1 - z0);
         Vector3f dir = diff.normalize(new Vector3f());
 
         //create the line mesh aligned at the origin
         float w = width * 0.5f;
-        Vertex[][] line = box(null, -w, -w, 0, w, w, diff.length(), color);
+
+        Vertex[][] line;
+        if (box) line = box(null, -w, 0, -w, w, diff.length(), w, color);
+        else line = cross(null, -w, 0, -w, w, diff.length(), w, color);
 
         //apply the line transform to the mesh
-        Quaternionf rot = Maths.dirToQuat(dir);
+        Quaternionf rot = Maths.dirToQuat(dir).rotateX(Math.toRadians(90f));
         for (Vertex[] face : line) {
             for (Vertex v : face)
                 v.rotate(rot).translate(x0, y0, z0).mul(matrices);
@@ -604,6 +627,57 @@ public final class GeometryHelper {
 
         //return
         return line;
+    }
+
+    /**
+     * Generates a 3D cross mesh
+     * @param matrices The matrix stack to apply transformations to the vertices
+     * @param x0 The starting x position of the cross
+     * @param y0 The starting y position of the cross
+     * @param z0 The starting z position of the cross
+     * @param x1 The ending x position of the cross
+     * @param y1 The ending y position of the cross
+     * @param z1 The ending z position of the cross
+     * @param color The color of the cross in {@code ARGB} format
+     * @return A 2D array of {@link Vertex} representing the cross mesh, where each inner array represents a face of the cross
+     */
+    public static Vertex[][] cross(MatrixStack matrices, float x0, float y0, float z0, float x1, float y1, float z1, int color) {
+        Vertex[][] cross = new Vertex[4][];
+
+        float w = x1 - x0, h = y1 - y0, d = z1 - z0;
+        float u1 = Math.sqrt(w * w + d * d) * 0.5f + 0.5f;
+        float u0 = -u1 + 1f;
+
+        //north
+        cross[0] = new Vertex[]{
+                new Vertex().pos(x1, y1, z0).normal(1, 0, 1).uv(u1, 0).color(color).mul(matrices),
+                new Vertex().pos(x0, y1, z1).normal(1, 0, 1).uv(u0, 0).color(color).mul(matrices),
+                new Vertex().pos(x0, y0, z1).normal(1, 0, 1).uv(u0, h).color(color).mul(matrices),
+                new Vertex().pos(x1, y0, z0).normal(1, 0, 1).uv(u1, h).color(color).mul(matrices),
+        };
+        //south
+        cross[1] = new Vertex[]{
+                new Vertex().pos(x0, y1, z1).normal(-1, 0, -1).uv(u0, 0).color(color).mul(matrices),
+                new Vertex().pos(x1, y1, z0).normal(-1, 0, -1).uv(u1, 0).color(color).mul(matrices),
+                new Vertex().pos(x1, y0, z0).normal(-1, 0, -1).uv(u1, h).color(color).mul(matrices),
+                new Vertex().pos(x0, y0, z1).normal(-1, 0, -1).uv(u0, h).color(color).mul(matrices),
+        };
+        //east
+        cross[2] = new Vertex[]{
+                new Vertex().pos(x1, y1, z1).normal(-1, 0, 1).uv(u1, 0).color(color).mul(matrices),
+                new Vertex().pos(x0, y1, z0).normal(-1, 0, 1).uv(u0, 0).color(color).mul(matrices),
+                new Vertex().pos(x0, y0, z0).normal(-1, 0, 1).uv(u0, h).color(color).mul(matrices),
+                new Vertex().pos(x1, y0, z1).normal(-1, 0, 1).uv(u1, h).color(color).mul(matrices),
+        };
+        //west
+        cross[3] = new Vertex[]{
+                new Vertex().pos(x0, y1, z0).normal(1, 0, -1).uv(u0, 0).color(color).mul(matrices),
+                new Vertex().pos(x1, y1, z1).normal(1, 0, -1).uv(u1, 0).color(color).mul(matrices),
+                new Vertex().pos(x1, y0, z1).normal(1, 0, -1).uv(u1, h).color(color).mul(matrices),
+                new Vertex().pos(x0, y0, z0).normal(1, 0, -1).uv(u0, h).color(color).mul(matrices),
+        };
+
+        return cross;
     }
 
     /**

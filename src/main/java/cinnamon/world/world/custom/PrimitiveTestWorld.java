@@ -28,10 +28,15 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.lwjgl.glfw.GLFW.GLFW_KEY_G;
+import static org.lwjgl.glfw.GLFW.GLFW_PRESS;
+
 public class PrimitiveTestWorld extends WorldClient {
 
     private final List<PrimitiveTerrain> primitives = new ArrayList<>();
     private final List<String> labels = new ArrayList<>();
+
+    private boolean renderNormals = false;
 
     @Override
     protected void levelLoad() {
@@ -40,7 +45,7 @@ public class PrimitiveTestWorld extends WorldClient {
         this.hud = new PrimitiveWorldHud();
         this.hud.init();
 
-        int rooms = 10;
+        int rooms = 11;
         float roomSize = 10f;
         float len = rooms * roomSize;
         float width = 10f;
@@ -115,6 +120,11 @@ public class PrimitiveTestWorld extends WorldClient {
         labels.add("Line");
         primitives.add(new PrimitiveTerrain(GeometryHelper.line(null, cx, y, cz - r - r, cx, y + r + r, cz + r + r, 0.1f, Colors.WHITE.argb), false));
         primitives.add(new PrimitiveTerrain(GeometryHelper.line(null, cx - r - r, y + r + r, cz - r - r, cx + r + r, y + r * 3, cz + r + r, 0.1f, Colors.WHITE.argb), false));
+        cz += roomSize;
+
+        //cross
+        labels.add("Cross");
+        primitives.add(new PrimitiveTerrain(GeometryHelper.cross(null, cx - r, y, cz - r, cx + r, y + r + r, cz + r, Colors.WHITE.argb), false));
         cz += roomSize;
 
         //box
@@ -209,6 +219,11 @@ public class PrimitiveTestWorld extends WorldClient {
             matrices.popMatrix();
         }
 
+        //render normals
+        if (renderNormals)
+            for (PrimitiveTerrain pt : primitives)
+                pt.renderDebugNormals(matrices);
+
         return sup;
     }
 
@@ -234,6 +249,13 @@ public class PrimitiveTestWorld extends WorldClient {
 
         player.setPos(3.75f, 0.5f, 1f);
         player.setRot(0f, 180f, 0f);
+    }
+
+    @Override
+    public void keyPress(int key, int scancode, int action, int mods) {
+        if (action == GLFW_PRESS && key == GLFW_KEY_G)
+            renderNormals = !renderNormals;
+        super.keyPress(key, scancode, action, mods);
     }
 
     public static class PrimitiveWorldHud extends Hud {

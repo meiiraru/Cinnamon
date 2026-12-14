@@ -1,12 +1,14 @@
 package cinnamon.world.terrain;
 
 import cinnamon.math.MatrixStack;
+import cinnamon.model.GeometryHelper;
 import cinnamon.model.Vertex;
 import cinnamon.model.VertexHelper;
 import cinnamon.model.material.MaterialTexture;
 import cinnamon.registry.TerrainRegistry;
 import cinnamon.render.Camera;
 import cinnamon.render.batch.VertexConsumer;
+import cinnamon.utils.Colors;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -107,5 +109,18 @@ public class PrimitiveTerrain extends Terrain {
 
         //new vertices will update with the same references as the vertexList, so just return it
         return newVertices;
+    }
+
+    public void renderDebugNormals(MatrixStack matrices) {
+        int c = 0;
+        for (Vertex[] v : vertices)
+            for (Vertex vertex : v)
+                renderNormal(matrices, vertex, c++);
+    }
+
+    private static void renderNormal(MatrixStack matrices, Vertex vertex, int i) {
+        Vector3f p0 = vertex.getPos();
+        Vector3f p1 = vertex.getNormal().mul(0.5f, new Vector3f()).add(p0);
+        VertexConsumer.WORLD_MAIN.consume(GeometryHelper.line(matrices, p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, 0.05f, Colors.RAINBOW[i % Colors.RAINBOW.length].rgb + (0xFF << 24)));
     }
 }
