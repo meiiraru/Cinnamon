@@ -143,7 +143,7 @@ public class DebugRenderer {
 
         matrices.pushMatrix();
         matrices.rotate(Maths.dirToQuat(dirX, dirY, dirZ));
-        VertexConsumer.LINES.consume(GeometryHelper.line(matrices, 0f, 0f, 0f, 0f, 0f, l1, 0.001f, color));
+        VertexConsumer.LINES.consume(GeometryHelper.line(matrices, 0f, 0f, 0f, 0f, 0f, l1, 0.001f, false, color));
 
         matrices.translate(0f, 0f, l1);
         matrices.rotateX(90f);

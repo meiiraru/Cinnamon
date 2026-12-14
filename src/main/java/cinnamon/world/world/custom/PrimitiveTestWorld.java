@@ -119,7 +119,7 @@ public class PrimitiveTestWorld extends WorldClient {
         //line
         labels.add("Line");
         primitives.add(new PrimitiveTerrain(GeometryHelper.line(null, cx, y, cz - r - r, cx, y + r + r, cz + r + r, 0.1f, Colors.WHITE.argb), false));
-        primitives.add(new PrimitiveTerrain(GeometryHelper.line(null, cx - r - r, y + r + r, cz - r - r, cx + r + r, y + r * 3, cz + r + r, 0.1f, Colors.WHITE.argb), false));
+        primitives.add(new PrimitiveTerrain(GeometryHelper.line(null, cx - r - r, y + r + r, cz - r - r, cx + r + r, y + r * 3, cz + r + r, 0.1f, false, Colors.WHITE.argb), false));
         cz += roomSize;
 
         //cross
