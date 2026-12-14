@@ -700,7 +700,8 @@ public class DebugScreen {
                     &e%s&r light sources
                     &e%s&r shadow casters
                     &e%s&r particles
-                    &e%s&r decals""",
+                    &e%s&r decals
+                    &e%s&r ropes""",
 
                     w.getTime(), w.getDayMinutes(0f), w.getDayTime(),
                     w.getDay(), w.isNight() ? "(night)" : "(day)",
@@ -708,7 +709,8 @@ public class DebugScreen {
                     WorldRenderer.getLightsCount(),
                     WorldRenderer.getShadowsCount(),
                     WorldRenderer.getRenderedParticles(),
-                    WorldRenderer.getDecalsCount()
+                    WorldRenderer.getDecalsCount(),
+                    WorldRenderer.getRopesCount()
             );
         }),
         TERRAIN(c -> {

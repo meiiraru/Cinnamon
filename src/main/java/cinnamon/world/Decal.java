@@ -3,6 +3,7 @@ package cinnamon.world;
 import cinnamon.math.MatrixStack;
 import cinnamon.math.collision.shape.AABB;
 import cinnamon.model.ModelTransform;
+import cinnamon.render.Camera;
 import cinnamon.render.DebugRenderer;
 import cinnamon.utils.Resource;
 
@@ -42,6 +43,15 @@ public class Decal extends WorldObject {
     public void calculateBounds() {
         aabb.set(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
         aabb.applyMatrix(getTransform().getMatrix().pos());
+    }
+
+    public float getRenderDistance() {
+        return 96f * 96f;
+    }
+
+    @Override
+    public boolean shouldRender(Camera camera) {
+        return getOpacity() > 0f && camera.getPos().distanceSquared(getTransform().getPos()) <= getRenderDistance() && super.shouldRender(camera);
     }
 
     public Resource getAlbedoTexture() {

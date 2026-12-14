@@ -16,6 +16,7 @@ import cinnamon.utils.Mask;
 import cinnamon.vr.XrManager;
 import cinnamon.vr.XrRenderer;
 import cinnamon.world.Decal;
+import cinnamon.world.Rope;
 import cinnamon.world.entity.Entity;
 import cinnamon.world.entity.living.LivingEntity;
 import cinnamon.world.items.ItemRenderContext;
@@ -51,7 +52,8 @@ public class WorldRenderer {
             renderedParticles,
             renderedLights,
             renderedShadows,
-            renderedDecals;
+            renderedDecals,
+            renderedRopes;
 
     //render mask
     public static final Mask passMask = new Mask(-1);
@@ -80,6 +82,7 @@ public class WorldRenderer {
             renderDebug    = true,
             renderOutlines = true,
             renderDecals   = true,
+            renderRopes    = true,
             renderRefract  = true;
 
     public static void renderWorld(WorldClient world, MatrixStack matrices, float delta) {
@@ -120,6 +123,7 @@ public class WorldRenderer {
         renderFunc[0].run(); //xr hands
         renderedTerrain   = world.renderTerrain(camera, matrices, delta);   finishMaterials(camera);
         renderedDecals    = renderDecals(world, camera);                    finishMaterials(camera);
+        renderedRopes     = renderRopes(world, camera, matrices, delta);    finishMaterials(camera);
         renderedEntities  = world.renderEntities(camera, matrices, delta);  finishMaterials(camera);
         renderedParticles = world.renderParticles(camera, matrices, delta); finishMaterials(camera);
         renderFunc[4].run(); finishMaterials(camera); //item extra
@@ -191,6 +195,7 @@ public class WorldRenderer {
             renderFunc[0].run(); //xr hands
             renderedTerrain   = world.renderTerrain(camera, matrices, delta);   finishMaterials(camera);
             renderedDecals    = renderDecals(world, camera);                    finishMaterials(camera);
+            renderedRopes     = renderRopes(world, camera, matrices, delta);    finishMaterials(camera);
             renderedEntities  = world.renderEntities(camera, matrices, delta);  finishMaterials(camera);
             renderedParticles = world.renderParticles(camera, matrices, delta); finishMaterials(camera);
             renderFunc[4].run(); finishMaterials(camera); //item extra
@@ -447,13 +452,26 @@ public class WorldRenderer {
         if (decals.isEmpty())
             return 0;
 
-        //finish gbuffer materials
-        finishMaterials(camera);
-
         //render decals
         DecalRenderer.renderDecals(PBRFrameBuffer, camera, decals);
 
         return decals.size();
+    }
+
+    public static int renderRopes(WorldClient world, Camera camera, MatrixStack matrices, float delta) {
+        if (!renderRopes)
+            return 0;
+
+        int count = 0;
+
+        //render ropes
+        List<Rope> ropes = world.getRopes(camera);
+        for (Rope rope : ropes) {
+            rope.render(camera, matrices, delta);
+            count++;
+        }
+
+        return count;
     }
 
     public static void applyFXAA() {
@@ -636,5 +654,9 @@ public class WorldRenderer {
 
     public static int getDecalsCount() {
         return renderedDecals;
+    }
+
+    public static int getRopesCount() {
+        return renderedRopes;
     }
 }

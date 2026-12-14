@@ -32,6 +32,7 @@ import cinnamon.vr.XrManager;
 import cinnamon.vr.XrRenderer;
 import cinnamon.world.Abilities;
 import cinnamon.world.Decal;
+import cinnamon.world.Rope;
 import cinnamon.world.WorldRules;
 import cinnamon.world.entity.Entity;
 import cinnamon.world.entity.living.LivingEntity;
@@ -89,6 +90,7 @@ public class WorldClient extends World {
     //particles and decals
     protected final Set<Particle> particles = new HashSet<>();
     protected final Set<Decal> decals = new HashSet<>();
+    protected final Set<Rope> ropes = new HashSet<>();
 
     //skybox
     protected Sky sky = new DynamicSky();
@@ -144,18 +146,16 @@ public class WorldClient extends World {
                 if (l != sunlight)
                     l.onRemoved();
             }
-            for (Particle p : new ArrayList<>(particles)) {
-                p.onRemoved();
-            }
-            for (Decal d : new ArrayList<>(decals)) {
-                d.onRemoved();
-            }
+            for (Particle p : new ArrayList<>(particles)) p.onRemoved();
+            for (Decal d : new ArrayList<>(decals)) d.onRemoved();
+            for (Rope r : new ArrayList<>(ropes)) r.onRemoved();
 
             terrainManager.clear();
             entities.clear();
             lights.clear();
             particles.clear();
             decals.clear();
+            ropes.clear();
 
             //reload the level
             addLight(sunlight);
@@ -196,6 +196,17 @@ public class WorldClient extends World {
                     d.onRemoved();
                 } else {
                     d.tick();
+                }
+            }
+
+            //ropes
+            for (Iterator<Rope> iterator = ropes.iterator(); iterator.hasNext(); ) {
+                Rope r = iterator.next();
+                if (r.isRemoved()) {
+                    iterator.remove();
+                    r.onRemoved();
+                } else {
+                    r.tick();
                 }
             }
 
@@ -441,6 +452,10 @@ public class WorldClient extends World {
             //decals
             for (Decal d : decals)
                 d.renderDebugHitbox(matrices, delta);
+
+            //ropes
+            for (Rope r : getRopes(camera))
+                r.renderDebugHitbox(matrices, delta);
         }
 
         if (DebugScreen.isTabOpen(DebugScreen.Tab.TERRAIN)) {
@@ -569,6 +584,13 @@ public class WorldClient extends World {
         });
     }
 
+    public void addRope(Rope rope) {
+        scheduledTicks.add(() -> {
+            this.ropes.add(rope);
+            rope.onAdded(this);
+        });
+    }
+
     public List<Entity> getOutlines(Camera camera) {
         List<Entity> entitiesToOutline = new ArrayList<>();
         for (Entity e : entities.values())
@@ -601,6 +623,14 @@ public class WorldClient extends World {
             if (d.shouldRender(camera))
                 decalsToRender.add(d);
         return decalsToRender;
+    }
+
+    public List<Rope> getRopes(Camera camera) {
+        List<Rope> ropesToRender = new ArrayList<>();
+        for (Rope r : ropes)
+            if (r.shouldRender(camera))
+                ropesToRender.add(r);
+        return ropesToRender;
     }
 
     public SoundInstance playSound(Resource sound, SoundCategory category, Vector3f position) {
