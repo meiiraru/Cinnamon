@@ -19,10 +19,8 @@ public class Sit implements Command {
         if (self == null)
             return Text.of("Target not found").withStyle(ERROR_STYLE);
 
-        if (self.isRiding()) {
-            self.stopRiding();
+        if (self.stopRiding())
             return Text.of("Stopped sitting");
-        }
 
         SeatEntity seatEntity = new SeatEntity(UUID.randomUUID());
         seatEntity.setPos(source.position());

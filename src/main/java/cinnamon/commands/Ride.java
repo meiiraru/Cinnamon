@@ -18,11 +18,9 @@ public class Ride implements Command {
 
         //try to stop riding
         if (args.isEmpty()) {
-            if (!self.isRiding())
-                return Text.of("Nothing to ride");
-
-            self.stopRiding();
-            return Text.of("Stopped riding");
+            if (self.stopRiding())
+                return Text.of("Stopped riding");
+            return Text.of("Nothing to ride");
         }
 
         Entity target = CommandParser.parseEntity(source, args.pop());

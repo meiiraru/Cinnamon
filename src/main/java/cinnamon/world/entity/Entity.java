@@ -511,9 +511,12 @@ public abstract class Entity extends WorldObject {
         updateRiders();
     }
 
-    public void stopRiding() {
-        if (isRiding())
+    public boolean stopRiding() {
+        if (isRiding()) {
             this.riding.removeRider(this);
+            return true;
+        }
+        return false;
     }
 
     public boolean isRiding() {

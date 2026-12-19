@@ -437,6 +437,10 @@ public abstract class LivingEntity extends PhysEntity {
     }
 
     public boolean interactAction() {
+        //stop riding if riding
+        if (stopRiding())
+            return true;
+
         //interact with object
         Pair<Hit, ? extends WorldObject> facingObject = getLookingObject(getPickRange());
         if (facingObject != null) {
@@ -446,12 +450,6 @@ public abstract class LivingEntity extends PhysEntity {
             //interact terrain
             if (facingObject.second() instanceof Terrain t && t.interact(this, facingObject.first()))
                 return true;
-        }
-
-        //stop riding if riding
-        if (isRiding()) {
-            stopRiding();
-            return true;
         }
 
         return false;
