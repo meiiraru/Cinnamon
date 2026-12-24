@@ -217,16 +217,26 @@ public enum PostProcess {
         s.setFloat("near", Camera.NEAR_PLANE);
         s.setFloat("far", Camera.FAR_PLANE);
         return i;
+    }),
+    PANINI_PROJ((fb, s) -> {
+        float scale = 1f;
+        float fov = (float) Math.toRadians(WorldRenderer.camera.getFov());
+        float autoScale = (float) ((scale + 1f) / (Math.cos(fov * 0.5f) + scale));
+
+        s.setFloat("horizontalFov", fov);
+        s.setFloat("aspectRatio", WorldRenderer.camera.getAspectRatio());
+        s.setFloat("strength", 1f);
+        s.setFloat("scale", autoScale);
+        return COLOR_UNIFORM.apply(fb, s);
     });
 
     public static final PostProcess[] EFFECTS = {
             INVERT, BLUR, BOX_BLUR, EDGES, CHROMATIC_ABERRATION, PIXELATE, GRAYSCALE,
             SCAN_LINE, LENS, LENS2, MICROWAVE_SCREEN, UPSIDE_DOWN, TRIPPY, KALEIDOSCOPE,
-            BITS, POSTERIZE, BLOBS, PHOSPHOR, SPEED_LINES, DOT_GRID, DITHER,
-            DITHER_SQUARE_TEX, SHARPEN, VINTAGE, RED, TILT_SHIFT, SUBPIXEL, FXAA, TINT, VHS
-    };
-    public static final PostProcess[] WORLD_EFFECTS = {
-            TOON_OUTLINE, BOKEH_DOF
+            BITS, POSTERIZE, BLOBS, PHOSPHOR, SPEED_LINES, DOT_GRID, DITHER, DITHER_SQUARE_TEX,
+            SHARPEN, VINTAGE, RED, TILT_SHIFT, SUBPIXEL, FXAA, TINT, VHS,
+
+            TOON_OUTLINE, BOKEH_DOF, PANINI_PROJ,
     };
 
     public static boolean saveLastColor = false;
